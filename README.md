@@ -88,7 +88,7 @@ over" puts everything back, including the input's value.
 
 - [My location map](Week11/my-map.html) ·
   [live](https://auto-mooncell.github.io/Web-26fall/Week11/my-map.html)
-- [Final project proposal: City, Remembered 2.0](Week11/final-proposal.md)
+- [Final project proposal: Overhead](Week11/final-proposal.md)
 
 The map asks for the visitor's location and shows it on a Leaflet map with
 OpenStreetMap tiles, a marker whose popup gives the coordinates, and a circle
@@ -108,6 +108,18 @@ whole walk, `render()` reads from it and calls its `walkingMinutes()` and
 `Object.keys`. The chosen walk is saved to `localStorage` and comes back after a
 reload; the comment at the top of the script explains why its methods had to be
 put back with `makeWalk()`. A night mode toggles a class on `body`.
+
+## Final: Overhead
+
+- Live site (GitHub Pages): https://auto-mooncell.github.io/Web-26fall/FINAL/
+- [Project README and documentation](FINAL/README.md)
+- [Sky](FINAL/index.html) · [Chase the light](FINAL/plan.html) · [About](FINAL/about.html)
+
+The real sky for any place and moment, drawn in the browser: the colour of the
+air from a light-scattering shader, golden and blue hour, 5,044 stars, the
+planets, the Moon, the Milky Way, live clouds and the space station. A map
+planner shows the week's best light and dark skies for any spot, and on a phone
+"Look up" points the sky where the phone points.
 
 ## Course Materials
 

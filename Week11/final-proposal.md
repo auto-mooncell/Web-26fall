@@ -1,76 +1,74 @@
-# Final Project Proposal: City, Remembered 2.0
+# Final Project Proposal: Overhead
 
-**Option:** continue with my midterm idea.
+**Option:** all new website idea.
 
-**Midterm site:** [City, Remembered](https://auto-mooncell.github.io/Web-26fall/Midterm/)
-— a photo archive of New York, Tokyo, Paris and Shanghai: home, city album,
-one page per city, four photo stories and a contact form.
+> Updated 8 December. My first proposal was to continue the midterm (City, Remembered). I changed to a new idea
+> because the last weeks of class (JSON and APIs, GSAP, Leaflet, Geolocation) fit it much better. The original
+> to-do list is in this file's git history.
 
-The midterm is static HTML and CSS with a small slideshow script. For the final
-I want the city pages to come from data, to know where the visitor is, and to
-remember what they liked. The site will be rebuilt in a new `FINAL/` folder so
-the midterm stays as it was handed in.
+## The idea
+
+**Overhead** shows the real sky for any place and any moment, and helps you plan around it:
+
+- **Sky:** a full-screen, real-time sky. Daylight, golden hour, blue hour and night, with the stars, planets,
+  Moon, Milky Way and live clouds where they really are. Scrub through the day on a timeline.
+- **Chase the light:** a map planner for photographers and stargazers. Golden and blue hour times with the
+  forecast cloud, a stargazing score for each night, and when the space station flies over.
+- **Look up:** on a phone, point it at the sky to see what you are looking at.
+
+The main feature is creative JavaScript: the sky colours are calculated from how sunlight scatters in the air,
+in a shader I write myself.
 
 ## To-do list
 
-### Data and pages
+- [ ] Build star, constellation and Milky Way data from open catalogues into one JSON file
+- [ ] Write the atmosphere shader (Rayleigh and Mie scattering, ozone, Earth's shadow) with three.js
+- [ ] Draw the stars with real colours and brightness, fading in as the sky darkens
+- [ ] Sun, Moon and planet positions with Astronomy Engine; Moon phase
+- [ ] Timeline coloured by the light phases, with play and "Now"
+- [ ] Click any object for a card (distance, light travel time)
+- [ ] Place search and live clouds from Open-Meteo (`fetch`, JSON)
+- [ ] Saved places in `localStorage`
+- [ ] Planner page with a Leaflet map, sunrise and sunset direction lines, weekly overview
+- [ ] Space station passes with satellite.js
+- [ ] Phone "Look up" mode with the orientation sensors and Geolocation
+- [ ] GSAP for interface motion, ScrollTrigger on the About page, reduced motion respected
+- [ ] About page with how it works and full credits; README documentation
 
-- [ ] Move every city, photo, caption and credit into `data/cities.json` and
-      build the album and city pages with `fetch()` and one render function,
-      instead of four hand-copied HTML files.
-- [ ] One `city.html?c=tokyo` template replaces the four city pages; a missing
-      or wrong `c` shows a friendly "city not found" state.
-- [ ] Finish the story pages so all four cities have a full photo story.
-- [ ] Bring the Random City Walk (Weeks 9–10) into the site as a "Plan a walk"
-      page that uses the same city data.
+## Components and libraries
 
-### New JavaScript features
-
-- [ ] **Live city panel**: local time and current weather for each city from
-      the free Open-Meteo API (no key), with a loading and an error state.
-- [ ] **Map page**: Leaflet map with a marker for every photo location;
-      with the visitor's permission, Geolocation draws their position and says
-      how far each city is from them.
-- [ ] **Saved photos**: a heart on every photo saves it to `localStorage`;
-      a "Saved" drawer lists them and survives reloads; a clear button empties it.
-- [ ] **Theme toggle**: light / night mode with `classList`, remembered in
-      `localStorage`.
-- [ ] Contact form working through FormSpree, with inline validation messages.
-
-### External framework: GSAP
-
-- [ ] GSAP + ScrollTrigger for the scroll story: photos pin and crossfade as
-      the captions scroll past; the ambilight glow from the midterm follows
-      the active photo.
-- [ ] All motion turned off under `prefers-reduced-motion`.
-
-### Bootstrap (customised, not default)
-
-| Component | Where | Customisation |
-|---|---|---|
-| Grid | album and map layouts | my own gutters and breakpoints |
-| Navbar + collapse | every page | midterm typography, no Bootstrap blue |
-| Modal | photo lightbox with caption and credit | dark paper colours, custom close button |
-| Offcanvas | "Saved" drawer | slides from the right, my card style |
-| Toast | "Saved / removed" feedback | small ink-on-paper toast |
-
-Bootstrap's colours and fonts are overridden through its CSS variables
-(`--bs-body-font-family`, `--bs-primary`, …) and my own stylesheet loaded after
-it, so the site keeps the midterm look (Cormorant Garamond headings, Manrope body
-text, ink, paper and the per-city accent colours).
-
-## Schedule
-
-| Week | Goal |
+| Use | Choice |
 |---|---|
-| 12 | JSON data file, city template, Bootstrap set up and restyled |
-| 13 | fetch + weather panel, saved photos, theme toggle |
-| 14 | Map page with Geolocation, GSAP scroll story |
-| 15 | Walk planner page, polish, accessibility pass, README and presentation |
+| 3D drawing | three.js (external framework) |
+| Astronomy | Astronomy Engine, satellite.js |
+| Map | Leaflet + OpenStreetMap |
+| Motion | GSAP + ScrollTrigger |
+| UI components | Shoelace (switches, dialog, dropdown, inputs), restyled to my palette |
+| Icons | Phosphor |
 
-## Risks
+No Bootstrap: Shoelace's web components are themed with CSS variables, so the look stays my own.
 
-- Open-Meteo or the map tiles could be down during the demo → show cached
-  text and the error state instead of a blank box.
-- Bootstrap could take over the look → load my CSS last and check every page
-  against the midterm screenshots.
+## Colour palette
+
+Night-first and dark, from Radix Colors' dark scales, with three accents that match the light phases.
+
+| Role | Colour |
+|---|---|
+| Background | `#111113` slate 1 |
+| Panels | `#18191b` / `#212225` |
+| Text | `#edeef0` slate 12, `#b0b4ba` slate 11 |
+| Golden hour | `#ffc53d` amber 9 |
+| Sunset | `#f76b15` orange 9 |
+| Blue hour | `#5b5bd6` iris 9, `#b1a9ff` iris 11 |
+| Live / space station | `#1fd8a4` jade, `#7ce2fe` sky |
+
+Type: **Instrument Serif** for headlines (the italic for the phase names), **Geist** for text, **Geist Mono**
+for times and numbers.
+
+## Inspiration
+
+- [Night Sky](https://apps.apple.com/cn/app/%E6%98%9F%E7%A9%BA-%E8%AE%A9%E6%82%A8%E4%B8%8D%E5%86%8D%E8%BF%B7%E5%A4%B1/id475772902) — hold the phone up to identify the sky
+- [Stellarium Web](https://stellarium-web.org) — a planetarium in the browser
+- [PhotoPills](https://www.photopills.com) — planning photos around the sun and moon
+- Apple Weather — glass cards over a live background
+- [Linear](https://linear.app) and [Vercel](https://vercel.com) — dark, quiet interfaces with serif/sans pairing
