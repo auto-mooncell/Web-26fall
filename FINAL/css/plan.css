@@ -53,7 +53,7 @@
   top: 78px;
   left: 16px;
   z-index: 500;
-  width: min(360px, calc(100% - 32px));
+  width: min(410px, calc(100% - 32px));
 }
 
 .map-tools sl-input::part(base) {
@@ -68,32 +68,64 @@
   padding: 6px;
 }
 
+.map-tools {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.map-tools .search-results {
+  grid-column: 1 / -1;
+}
+
 .locate {
+  height: 40px;
+}
+
+/* Legend card laid out like the MapLibre and Mapbox legend examples:
+   a titled box with one row per line style */
+.map-legend {
   position: absolute;
   left: 16px;
   bottom: 24px;
   z-index: 500;
+  min-width: 220px;
+  padding: 12px 14px;
+  border: 1px solid var(--slate-5);
+  border-radius: 12px;
+  background: rgb(24 25 27 / 0.92);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(12px);
 }
 
-.map-legend {
-  position: absolute;
-  right: 64px;
-  bottom: 28px;
-  z-index: 500;
+.legend-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--slate-12);
+}
+
+.map-legend ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-legend li {
   display: flex;
-  gap: 14px;
-  padding: 8px 12px;
-  font-size: 12px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
   color: var(--slate-11);
 }
 
 .legend-line {
-  display: inline-block;
-  width: 16px;
-  height: 3px;
-  margin-right: 6px;
+  flex: none;
+  width: 24px;
+  height: 4px;
   border-radius: 2px;
-  vertical-align: 3px;
 }
 
 .legend-line.sunrise {
@@ -105,11 +137,12 @@
 }
 
 .legend-line.moon {
-  background: repeating-linear-gradient(90deg, var(--iris-11) 0 3px, transparent 3px 6px);
+  background: repeating-linear-gradient(90deg, var(--iris-11) 0 3px, transparent 3px 7px);
 }
 
 .legend-line.horizon {
-  background: repeating-linear-gradient(90deg, var(--slate-8) 0 4px, transparent 4px 8px);
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--slate-11) 0 5px, transparent 5px 9px);
 }
 
 .spot-marker {
@@ -191,18 +224,15 @@
 }
 
 .days {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
-  margin: 24px -26px 0;
-  padding: 0 26px 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  margin-top: 24px;
 }
 
 .day {
-  flex: none;
-  min-width: 58px;
-  padding: 8px 10px;
+  min-width: 0;
+  padding: 8px 2px;
   border: 1px solid var(--slate-5);
   border-radius: 12px;
   background: transparent;
@@ -466,7 +496,8 @@
   display: grid;
   place-items: center;
   font-family: var(--font-display);
-  font-size: 34px;
+  font-size: 32px;
+  font-weight: 600;
 }
 
 .night h3 {
@@ -527,8 +558,8 @@
 }
 
 .week-day span {
-  font-size: 11px;
-  color: var(--slate-10);
+  font-size: 12px;
+  color: var(--slate-11);
 }
 
 .week-day.selected span {
@@ -578,10 +609,17 @@
   white-space: nowrap;
 }
 
-.note {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--slate-10);
+.note,
+.panel .empty-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--slate-6);
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--slate-11);
   list-style: none;
 }
 

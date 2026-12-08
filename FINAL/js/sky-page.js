@@ -177,7 +177,7 @@ function moonPath(fraction, waxing) {
   const r = Math.abs(1 - 2 * k)
   const sweep = k > 0.5 ? 1 : 0
   const lit = `M0 -1 A1 1 0 0 1 0 1 A${r.toFixed(3)} 1 0 0 ${sweep} 0 -1Z`
-  return `<circle r="1" fill="#272a2d"/><path d="${lit}" fill="#edeef0" transform="scale(${waxing ? 1 : -1} 1)"/>`
+  return `<circle r="0.96" fill="#272a2d" stroke="#696e77" stroke-width="0.06"/><path d="${lit}" fill="#edeef0" transform="scale(${waxing ? 1 : -1} 1)"/>`
 }
 
 function visibleStarCount() {
@@ -242,10 +242,23 @@ function updateHud() {
 
 // ---------------------------------------------------------------- labels
 
+// screen areas covered by the interface, where sky labels would collide with text
+let coveredAreas = []
+function measureCoveredAreas() {
+  coveredAreas = ['.now', '.cards', '.timebar', '.topbar > *', '.object-card:not([hidden])', '.look-up']
+    .flatMap((selector) => [...document.querySelectorAll(selector)])
+    .map((element) => element.getBoundingClientRect())
+    .filter((box) => box.width > 0 && box.height > 0)
+}
+
+function isCovered(point) {
+  return coveredAreas.some((box) => point.x > box.left - 8 && point.x < box.right + 8 && point.y > box.top - 10 && point.y < box.bottom + 10)
+}
+
 function placeLabel(key, className, text, dir, opacity = 1) {
   const point = renderer.project(dir)
   let element = labels.get(key)
-  if (!point || opacity <= 0.02) {
+  if (!point || opacity <= 0.02 || isCovered(point)) {
     if (element) element.style.display = 'none'
     return
   }
@@ -268,6 +281,7 @@ function hideLabelsExcept(used) {
 }
 
 function updateLabels() {
+  measureCoveredAreas()
   const used = new Set()
   const show = (key, className, text, dir, opacity) => {
     used.add(key)

@@ -252,8 +252,8 @@ button {
 
 .place-dialog::part(title) {
   font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 400;
+  font-size: 24px;
+  font-weight: 600;
 }
 
 .place-list {
@@ -303,9 +303,9 @@ button {
 }
 
 .empty-note {
-  margin: 10px 6px;
-  color: var(--slate-10);
-  font-size: 13px;
+  margin: 8px 0;
+  color: var(--slate-11);
+  font-size: 14px;
 }
 
 .sr-only {

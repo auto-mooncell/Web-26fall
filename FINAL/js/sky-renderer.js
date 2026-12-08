@@ -304,7 +304,7 @@ export class SkyRenderer {
       (0.9 * day + 0.55 * warm) * tint[1] * cloudSun + 0.0033,
       (0.92 * day + 0.35 * warm) * tint[2] * cloudSun + 0.004,
     )
-    this.domeUniforms.uGround.value.set(0.003 + 0.022 * day, 0.0035 + 0.022 * day, 0.0045 + 0.02 * day)
+    this.domeUniforms.uGround.value.set(0.0006 + 0.009 * day, 0.0007 + 0.009 * day, 0.0009 + 0.008 * day)
     const moonGlow = moon.altitude > 0 ? moon.fraction * 0.05 : 0
     u.uCloudShade.value.set(0.45 * day + 0.0025 + moonGlow, 0.48 * day + 0.0028 + moonGlow, 0.54 * day + 0.0035 + moonGlow * 1.2)
 

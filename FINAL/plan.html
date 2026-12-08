@@ -9,7 +9,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,slnt,wdth,wght@8..144,-10..0,25..151,100..1000&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css" />
@@ -38,13 +38,16 @@
             <i slot="prefix" class="ph ph-magnifying-glass"></i>
           </sl-input>
           <ul class="place-list search-results glass" id="map-results" hidden></ul>
+          <button class="icon-button locate" id="locate" type="button" aria-label="Use where I am" title="Use where I am"><i class="ph ph-navigation-arrow"></i></button>
         </div>
-        <button class="icon-button locate" id="locate" type="button" aria-label="Use where I am"><i class="ph ph-navigation-arrow"></i></button>
-        <div class="map-legend glass">
-          <span><i class="legend-line sunrise"></i>Sun's path</span>
-          <span><i class="legend-line sunset"></i>Low, golden sun</span>
-          <span><i class="legend-line moon"></i>Moon tonight</span>
-          <span><i class="legend-line horizon"></i>Horizon</span>
+        <div class="map-legend">
+          <p class="legend-title">Sun path</p>
+          <ul>
+            <li><i class="legend-line sunrise"></i>The sun's arc today</li>
+            <li><i class="legend-line sunset"></i>Golden hour, sun below 6°</li>
+            <li><i class="legend-line moon"></i>The moon tonight</li>
+            <li><i class="legend-line horizon"></i>Horizon</li>
+          </ul>
         </div>
       </section>
 

@@ -194,7 +194,7 @@ function renderWeek() {
     .map((day, i) => {
       const golden = colourChance(places.cloudAt(state.weather, middle(day.times.eveningGolden) || new Date(0)))
       const night = stargazing(day)
-      const label = new Intl.DateTimeFormat('en-GB', { timeZone: zone(), weekday: 'narrow' }).format(day.start)
+      const label = new Intl.DateTimeFormat('en-GB', { timeZone: zone(), weekday: 'short' }).format(day.start)
       return `<button class="week-day ${i === state.dayIndex ? 'selected' : ''}" type="button" data-index="${i}" aria-label="Day ${i + 1}: colour ${Math.round(golden.score * 100)}%, stars ${night.score} of 10">
         <div class="bars"><i class="bar gold" style="height: ${golden.score * 100}%"></i><i class="bar stars" style="height: ${night.score * 10}%"></i></div>
         <span>${label}</span>
@@ -215,7 +215,7 @@ function renderPasses() {
   }
   const passes = issPasses(state.iss, new Date(), 3, state.place.lat, state.place.lon).filter((pass) => pass.visible)
   if (passes.length === 0) {
-    list.innerHTML = '<li class="note">No visible passes in the next three days.</li>'
+    list.innerHTML = '<li class="note"><i class="ph ph-eye-slash"></i>No visible passes in the next three days</li>'
     return
   }
   list.innerHTML = passes
@@ -237,7 +237,7 @@ function renderSaved() {
   const ul = $('#saved')
   savedMarkers.clearLayers()
   if (saved.length === 0) {
-    ul.innerHTML = '<li><p class="empty-note">Save a spot to compare it later.</p></li>'
+    ul.innerHTML = '<li><p class="empty-note"><i class="ph ph-bookmark-simple"></i>Save a spot to compare it here</p></li>'
     return
   }
   ul.innerHTML = saved
@@ -282,7 +282,10 @@ function drawDirections() {
   directionLines.clearLayers()
   const day = state.days[state.dayIndex]
   const { lat, lon } = state.place
-  const km = 5 * Math.pow(2, 12 - map.getZoom())
+  // keep the diagram about a third of the map's shorter side at any zoom
+  const size = map.getSize()
+  const metresPerPixel = (40075016.686 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, map.getZoom() + 8)
+  const km = (0.32 * Math.min(size.x, size.y) * metresPerPixel) / 1000
 
   L.circle([lat, lon], { radius: km * 1000, color: '#b0b4ba', opacity: 0.55, weight: 1.5, dashArray: '4 6', fill: false, interactive: false }).addTo(directionLines)
 
@@ -440,6 +443,7 @@ function start() {
     setPlace({ name: 'Pinned spot', detail: 'Chosen on the map', lat, lon: lng, timezone: '' })
   })
   map.on('zoomend', drawDirections)
+  window.addEventListener('resize', drawDirections)
 
   bindSearch()
   setPlace(state.place)
