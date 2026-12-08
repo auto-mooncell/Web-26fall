@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" class="sl-theme-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Overhead — the real sky, right now</title>
+    <meta name="description" content="The real sky over any place at any moment: daylight, golden and blue hour, stars, planets, the Milky Way and the space station." />
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/sky.css" />
+  </head>
+
+  <body class="sky-page">
+    <video id="camera-feed" playsinline muted></video>
+    <canvas id="sky" aria-label="The sky above the chosen place. Drag to look around, scroll to zoom, click a star for details."></canvas>
+    <div class="labels" id="labels"><div class="selection-ring" id="selection-ring"></div></div>
+    <div class="crosshair"></div>
+
+    <header class="topbar">
+      <a class="brand glass" href="index.html"><i class="ph-fill ph-sun-horizon"></i>Overhead</a>
+      <button class="chip" id="place-button" type="button">
+        <i class="ph ph-map-pin"></i>
+        <span id="place-name"></span>
+        <span class="muted" id="place-zone"></span>
+        <i class="ph ph-caret-down"></i>
+      </button>
+      <nav class="nav glass" aria-label="Pages">
+        <a href="index.html" aria-current="page">Sky</a>
+        <a href="plan.html">Chase the light</a>
+        <a href="about.html">About</a>
+      </nav>
+      <sl-dropdown placement="bottom-end" distance="8" stay-open-on-select>
+        <button slot="trigger" class="icon-button" type="button" aria-label="Layers"><i class="ph ph-stack"></i></button>
+        <div class="layers-panel">
+          <sl-switch id="layer-constellations" checked>Constellations</sl-switch>
+          <sl-switch id="layer-labels" checked>Names</sl-switch>
+          <sl-switch id="layer-milkyway" checked>Milky Way</sl-switch>
+          <sl-switch id="layer-clouds" checked>Live clouds</sl-switch>
+          <sl-radio-group id="layer-darkness" label="Seen from" value="dark" size="small">
+            <sl-radio-button value="city">City</sl-radio-button>
+            <sl-radio-button value="suburb">Suburb</sl-radio-button>
+            <sl-radio-button value="dark">Dark site</sl-radio-button>
+          </sl-radio-group>
+          <p class="hint" id="darkness-hint"></p>
+        </div>
+      </sl-dropdown>
+    </header>
+
+    <p class="facing glass" id="facing"></p>
+
+    <section class="now" aria-live="polite">
+      <p class="eyebrow" id="date-line"></p>
+      <h1 class="phase" id="phase"></h1>
+      <p class="phase-detail" id="phase-detail"></p>
+    </section>
+
+    <aside class="cards" aria-label="Tonight at a glance">
+      <article class="card glass">
+        <div class="card-head"><i class="ph ph-sun-horizon"></i><p class="eyebrow">Light today</p></div>
+        <div class="card-row"><span><span class="swatch" style="background: var(--amber-9)"></span>Golden hour</span><span class="mono" id="golden-times"></span></div>
+        <div class="card-row"><span><span class="swatch" style="background: var(--iris-9)"></span>Blue hour</span><span class="mono" id="blue-times"></span></div>
+        <div class="card-row"><span>Sunrise · sunset</span><span class="mono" id="sun-times"></span></div>
+      </article>
+
+      <article class="card glass">
+        <div class="card-head"><i class="ph ph-moon-stars"></i><p class="eyebrow">Tonight</p></div>
+        <div class="moon-line">
+          <svg class="moon-icon" id="moon-icon" viewBox="-1 -1 2 2" aria-hidden="true"></svg>
+          <div>
+            <p class="card-big" id="moon-name"></p>
+            <span class="mono" id="moon-detail"></span>
+          </div>
+        </div>
+        <div class="card-row"><span>Truly dark</span><span class="mono" id="dark-times"></span></div>
+      </article>
+
+      <article class="card glass">
+        <div class="card-head"><i class="ph ph-cloud-moon"></i><p class="eyebrow">Sky conditions</p></div>
+        <div class="card-row"><span>Cloud cover</span><span class="mono" id="cloud-now"></span></div>
+        <div class="card-row"><span>Stars you could see</span><span class="mono" id="star-count"></span></div>
+        <div class="card-row"><span>Space station</span><span class="mono" id="iss-next"></span></div>
+      </article>
+    </aside>
+
+    <article class="object-card glass" id="object-card" hidden>
+      <button class="ghost-button close" id="object-close" type="button" aria-label="Close"><i class="ph ph-x"></i></button>
+      <p class="eyebrow" id="object-kind"></p>
+      <h2 id="object-name"></h2>
+      <p class="subtitle" id="object-subtitle"></p>
+      <div id="object-rows"></div>
+      <p class="story" id="object-story"></p>
+    </article>
+
+    <footer class="timebar glass">
+      <div class="day-switch">
+        <button class="ghost-button" id="day-back" type="button" aria-label="Previous day"><i class="ph ph-caret-left"></i></button>
+        <span class="date" id="day-label"></span>
+        <button class="ghost-button" id="day-forward" type="button" aria-label="Next day"><i class="ph ph-caret-right"></i></button>
+      </div>
+
+      <div class="timeline" id="timeline" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="1440">
+        <div class="timeline-events" id="timeline-events"></div>
+        <div class="timeline-track" id="timeline-track"></div>
+        <div class="timeline-ticks" id="timeline-ticks"></div>
+        <div class="playhead" id="playhead"><span class="playhead-time" id="playhead-time"></span></div>
+      </div>
+
+      <div class="time-controls">
+        <button class="now-button" id="now-button" type="button">Now</button>
+        <button class="ghost-button" id="play-button" type="button" aria-label="Play the day as a time-lapse" aria-pressed="false"><i class="ph-fill ph-play"></i></button>
+        <button class="ghost-button speed" id="speed-button" type="button" aria-label="Time-lapse speed"></button>
+      </div>
+    </footer>
+
+    <button class="look-up" id="look-up" type="button"><i class="ph ph-device-mobile-camera"></i><span>Look up</span></button>
+    <button class="icon-button camera-toggle" id="camera-toggle" type="button" aria-label="Show the camera behind the sky" style="position: fixed; right: 16px; bottom: 118px; z-index: 13"><i class="ph ph-camera"></i></button>
+
+    <sl-dialog class="place-dialog" id="place-dialog" label="Choose a place">
+      <sl-input id="place-search" placeholder="Search a city or a park" clearable autocomplete="off">
+        <i slot="prefix" class="ph ph-magnifying-glass"></i>
+      </sl-input>
+      <ul class="place-list" id="place-results"></ul>
+      <sl-button id="use-location" variant="default" style="margin-top: 10px; width: 100%">
+        <i slot="prefix" class="ph ph-navigation-arrow"></i>Use where I am
+      </sl-button>
+      <p class="eyebrow dialog-heading">Saved places</p>
+      <ul class="place-list" id="saved-places"></ul>
+      <sl-button slot="footer" id="save-place" variant="default"><i slot="prefix" class="ph ph-bookmark-simple"></i><span id="save-place-label">Save this place</span></sl-button>
+    </sl-dialog>
+
+    <div class="toast glass" id="toast" role="status"></div>
+    <div class="loading" id="loading">Looking up…</div>
+
+    <script src="vendor/astronomy.browser.min.js"></script>
+    <script src="vendor/gsap.min.js"></script>
+    <script type="module" src="js/sky-page.js"></script>
+  </body>
+</html>

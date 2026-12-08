@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" class="sl-theme-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Chase the light — Overhead</title>
+    <meta name="description" content="Plan golden hour, blue hour, dark skies and space station passes for any spot on the map." />
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/plan.css" />
+  </head>
+
+  <body class="plan-page">
+    <header class="topbar">
+      <a class="brand glass" href="index.html"><i class="ph-fill ph-sun-horizon"></i>Overhead</a>
+      <nav class="nav glass" aria-label="Pages">
+        <a href="index.html">Sky</a>
+        <a href="plan.html" aria-current="page">Chase the light</a>
+        <a href="about.html">About</a>
+      </nav>
+    </header>
+
+    <main class="plan">
+      <section class="map-wrap">
+        <div id="map" aria-label="Map. Click anywhere to plan from that spot."></div>
+        <div class="map-tools">
+          <sl-input id="map-search" placeholder="Search a place" clearable autocomplete="off" size="medium">
+            <i slot="prefix" class="ph ph-magnifying-glass"></i>
+          </sl-input>
+          <ul class="place-list search-results glass" id="map-results" hidden></ul>
+        </div>
+        <button class="icon-button locate" id="locate" type="button" aria-label="Use where I am"><i class="ph ph-navigation-arrow"></i></button>
+        <div class="map-legend glass">
+          <span><i class="legend-line sunrise"></i>Sunrise</span>
+          <span><i class="legend-line sunset"></i>Sunset</span>
+          <span><i class="legend-line moon"></i>Moonrise</span>
+        </div>
+      </section>
+
+      <aside class="panel" id="panel">
+        <header class="panel-head">
+          <p class="eyebrow" id="spot-coords"></p>
+          <h1 id="spot-name"></h1>
+          <p class="spot-detail" id="spot-detail"></p>
+          <div class="panel-actions">
+            <a class="action primary" id="open-sky" href="index.html"><i class="ph ph-sparkle"></i>See this sky</a>
+            <button class="action" id="save-spot" type="button"><i class="ph ph-bookmark-simple"></i><span>Save</span></button>
+          </div>
+        </header>
+
+        <div class="days" id="days" role="tablist" aria-label="Day"></div>
+
+        <section class="block">
+          <h2 class="eyebrow">The light</h2>
+          <div class="light-grid" id="light-grid"></div>
+        </section>
+
+        <section class="block">
+          <h2 class="eyebrow">The night</h2>
+          <div class="night" id="night"></div>
+        </section>
+
+        <section class="block">
+          <h2 class="eyebrow">This week</h2>
+          <div class="week" id="week"></div>
+          <p class="note">Bars show the evening golden hour's chance of colour, and the night's stargazing score.</p>
+        </section>
+
+        <section class="block">
+          <h2 class="eyebrow">Space station, next three days</h2>
+          <ul class="passes" id="passes"><li class="note">Working out the orbit…</li></ul>
+        </section>
+
+        <section class="block">
+          <h2 class="eyebrow">Saved spots</h2>
+          <ul class="place-list" id="saved"></ul>
+        </section>
+
+        <p class="note credit">Forecast: Open-Meteo. Orbit: CelesTrak. Positions: Astronomy Engine.</p>
+      </aside>
+    </main>
+
+    <div class="toast glass" id="toast" role="status"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="vendor/astronomy.browser.min.js"></script>
+    <script src="vendor/gsap.min.js"></script>
+    <script type="module" src="js/plan-page.js"></script>
+  </body>
+</html>

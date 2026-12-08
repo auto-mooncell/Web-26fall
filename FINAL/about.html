@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" class="sl-theme-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>About — Overhead</title>
+    <meta name="description" content="How Overhead draws the real sky: atmosphere, stars, light phases and the data behind them." />
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/about.css" />
+  </head>
+
+  <body class="about-page">
+    <header class="topbar">
+      <a class="brand glass" href="index.html"><i class="ph-fill ph-sun-horizon"></i>Overhead</a>
+      <nav class="nav glass" aria-label="Pages">
+        <a href="index.html">Sky</a>
+        <a href="plan.html">Chase the light</a>
+        <a href="about.html" aria-current="page">About</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow reveal">About Overhead</p>
+        <h1 class="reveal">The sky above you, <em>worked out</em> rather than photographed.</h1>
+        <p class="lede reveal">
+          Overhead draws the real sky for any place and any moment. The colour of the air, the time the light turns
+          gold, the stars that come out first and the space station sliding over are all calculated in your browser,
+          from physics and from public data. It is for anyone who has missed a sunset by ten minutes, or looked up and
+          wondered which star that is.
+        </p>
+      </section>
+
+      <section class="moments">
+        <figure class="moment reveal">
+          <img src="img/moment-golden.jpg" alt="Rendered sky at golden hour: a gold band on the horizon under a pale sky" loading="lazy" />
+          <figcaption><span class="dot" style="background: var(--amber-9)"></span>Golden hour <span class="mono">16:12</span></figcaption>
+        </figure>
+        <figure class="moment reveal">
+          <img src="img/moment-blue.jpg" alt="Rendered sky just after sunset: violet above an orange horizon" loading="lazy" />
+          <figcaption><span class="dot" style="background: var(--iris-11)"></span>Just after sunset <span class="mono">16:52</span></figcaption>
+        </figure>
+        <figure class="moment reveal">
+          <img src="img/moment-nautical.jpg" alt="Rendered sky in nautical twilight: deep blue with the first stars" loading="lazy" />
+          <figcaption><span class="dot" style="background: var(--iris-9)"></span>First stars <span class="mono">17:20</span></figcaption>
+        </figure>
+        <figure class="moment reveal">
+          <img src="img/moment-night.jpg" alt="Rendered night sky with the Milky Way and the stars of Orion" loading="lazy" />
+          <figcaption><span class="dot" style="background: var(--slate-11)"></span>Night, Orion rising <span class="mono">23:30</span></figcaption>
+        </figure>
+        <p class="moments-note">One evening in Washington Square, 8 December, as Overhead draws it. Nothing here is a photograph.</p>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-label"><span class="mono">01</span><p class="eyebrow">The air</p></div>
+        <div class="chapter-body reveal">
+          <h2>Why the sky is blue, then gold, then violet</h2>
+          <p>
+            For every pixel of sky, the page follows a ray of sight up through a model atmosphere 100 km thick. At
+            sixteen points along it, it works out how much sunlight arrives there and how much of that is scattered
+            back towards you. Small air molecules scatter blue light far more than red (Rayleigh scattering); dust
+            and haze scatter all colours forwards, making the glare around the sun (Mie scattering); and a thin
+            ozone layer soaks up orange light, which is what keeps twilight blue rather than grey.
+          </p>
+          <p>
+            When the sun sets, the Earth itself starts to block it. Points low in the air fall into shadow first, so
+            the glow climbs and reddens and finally leaves the sky. An automatic exposure follows the sun down, the
+            way your eyes adapt, so twilight stays visible without daylight being blinding.
+          </p>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-label"><span class="mono">02</span><p class="eyebrow">The light</p></div>
+        <div class="chapter-body reveal">
+          <h2>Golden hour and blue hour are angles, not hours</h2>
+          <p>Each phase of the day is defined by how far the sun is above or below the horizon:</p>
+          <table class="phases">
+            <thead>
+              <tr><th>Phase</th><th>Sun altitude</th><th>What you see</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="dot" style="background: #7aa7d6"></span>Daylight</td><td class="mono">above 6°</td><td>Hard light, short shadows</td></tr>
+              <tr><td><span class="dot" style="background: var(--amber-9)"></span>Golden hour</td><td class="mono">6° to −4°</td><td>Low, warm, long shadows</td></tr>
+              <tr><td><span class="dot" style="background: var(--iris-9)"></span>Blue hour</td><td class="mono">−4° to −6°</td><td>Even blue light, city lights come on</td></tr>
+              <tr><td><span class="dot" style="background: #2c3470"></span>Nautical twilight</td><td class="mono">−6° to −12°</td><td>The brightest stars and planets</td></tr>
+              <tr><td><span class="dot" style="background: #171b38"></span>Astronomical twilight</td><td class="mono">−12° to −18°</td><td>Almost dark; faint glow in one direction</td></tr>
+              <tr><td><span class="dot" style="background: #0b0d18"></span>Night</td><td class="mono">below −18°</td><td>Fully dark: the Milky Way, if you are far from lights</td></tr>
+            </tbody>
+          </table>
+          <p>
+            So near the equator golden hour lasts about twenty minutes, while in a northern winter it can last most of
+            the afternoon. The timeline in the Sky view is coloured by these angles, minute by minute.
+          </p>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-label"><span class="mono">03</span><p class="eyebrow">The night</p></div>
+        <div class="chapter-body reveal">
+          <h2>5,044 stars, in their real places and colours</h2>
+          <p>
+            Every star you could see with your eyes on a perfect night, down to magnitude 6, comes from a star
+            catalogue with its position, brightness and colour index. The colour index sets each star's tint, which is
+            why Betelgeuse looks orange and Rigel blue-white. Click any named star to see how far away it is and the
+            year the light reaching you left it.
+          </p>
+          <p>
+            A star is only drawn if it would stand out against the sky behind it, so the brightest ones appear first in
+            twilight and the faint ones only once it is properly dark. Clouds come from the live forecast for the
+            place and time you choose, and the "Seen from" setting shows how much a city's glow takes away.
+          </p>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <div class="chapter-label"><span class="mono">04</span><p class="eyebrow">Look up</p></div>
+        <div class="chapter-body reveal">
+          <h2>Hold your phone up to the sky</h2>
+          <p>
+            On a phone, the Sky view has a Look up button. It reads the phone's motion sensors and compass, turns them
+            into a direction, and shows the part of the sky the back of the phone is pointing at. You can put the
+            camera behind it to line the stars up with the real horizon. Phone compasses are often off by 10° or more
+            near metal or speakers, so treat it as a guide, not a telescope.
+          </p>
+        </div>
+      </section>
+
+      <section class="chapter credits" id="credits">
+        <div class="chapter-label"><span class="mono">05</span><p class="eyebrow">Credits</p></div>
+        <div class="chapter-body reveal">
+          <h2>Built on open work</h2>
+          <p>The calculations and drawing are my own code. These are the libraries, data and designs it stands on:</p>
+          <table class="credits-table">
+            <thead>
+              <tr><th>What</th><th>Used for</th><th>Licence</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><a href="https://threejs.org">three.js</a></td><td>WebGL drawing</td><td>MIT</td></tr>
+              <tr><td><a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> — Don Cross</td><td>Sun, Moon and planet positions</td><td>MIT</td></tr>
+              <tr><td><a href="https://github.com/shashwatak/satellite-js">satellite.js</a></td><td>Space station orbit</td><td>MIT</td></tr>
+              <tr><td><a href="https://celestrak.org">CelesTrak</a></td><td>Space station orbit elements</td><td>Public data</td></tr>
+              <tr><td><a href="https://github.com/ofrohn/d3-celestial">d3-celestial data</a> — Olaf Frohn</td><td>Stars, names, constellation lines (from XHIP and the IAU)</td><td>BSD-3-Clause</td></tr>
+              <tr><td><a href="https://github.com/astronexus/HYG-Database">HYG Database</a> — astronexus</td><td>Star distances</td><td>CC BY-SA 4.0</td></tr>
+              <tr><td><a href="https://svs.gsfc.nasa.gov/4851">Deep Star Maps 2020</a> — NASA/Goddard SVS; Gaia DR2: ESA/Gaia/DPAC</td><td>Milky Way image</td><td>NASA media use; credit given</td></tr>
+              <tr><td><a href="https://svs.gsfc.nasa.gov/4720">CGI Moon Kit</a> — NASA SVS, LRO</td><td>Moon surface image</td><td>NASA media use; credit given</td></tr>
+              <tr><td><a href="https://open-meteo.com">Open-Meteo</a></td><td>Clouds, temperature, place search</td><td>CC BY 4.0</td></tr>
+              <tr><td><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> + <a href="https://leafletjs.com">Leaflet</a></td><td>The map</td><td>ODbL · BSD-2-Clause</td></tr>
+              <tr><td><a href="https://gsap.com">GSAP</a></td><td>Interface motion</td><td>GSAP standard licence (free)</td></tr>
+              <tr><td><a href="https://shoelace.style">Shoelace</a></td><td>Switches, dialog, dropdown, inputs</td><td>MIT</td></tr>
+              <tr><td><a href="https://phosphoricons.com">Phosphor Icons</a></td><td>Icons</td><td>MIT</td></tr>
+              <tr><td><a href="https://www.radix-ui.com/colors">Radix Colors</a></td><td>Colour scales</td><td>MIT</td></tr>
+              <tr><td>Instrument Serif, Geist, Geist Mono via <a href="https://fonts.google.com">Google Fonts</a></td><td>Type</td><td>SIL Open Font Licence</td></tr>
+            </tbody>
+          </table>
+          <p class="small">
+            The atmosphere follows the single-scattering model described by Sean O'Neil (GPU Gems 2) and the ozone
+            values used by Sébastien Hillaire (2020). Overhead is a student project for Web Development, NYU, Fall 2026.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <a href="index.html" class="cta"><i class="ph ph-sparkle"></i>Open the sky</a>
+    </footer>
+
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/ScrollTrigger.min.js"></script>
+    <script src="js/about-page.js"></script>
+  </body>
+</html>
