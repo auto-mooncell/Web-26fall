@@ -299,7 +299,8 @@ function drawDirections() {
     const at = domePoint(p.azimuth, p.altitude, km)
     L.circleMarker(at, { radius: 3.5, color: '#16120c', weight: 2, fillColor: '#ffe7b3', fillOpacity: 1, interactive: false }).addTo(directionLines)
     const hour = Number(fmt(p.date).slice(0, 2))
-    if (hour % 2 === 0) label(at, fmt(p.date).slice(0, 2), 'hour').addTo(directionLines)
+    const nearEnd = [day.times.sunrise, day.times.sunset].some((end) => end && Math.abs(p.date - end) < 3600000)
+    if (hour % 2 === 0 && !nearEnd) label(at, fmt(p.date).slice(0, 2), 'hour').addTo(directionLines)
   })
 
   const nightStart = day.times.sunset || new Date(day.start.getTime() + 64800000)
@@ -427,11 +428,22 @@ function bindSearch() {
 function start() {
   map = L.map('map', { zoomControl: false, attributionControl: true }).setView([state.place.lat, state.place.lon], 11)
   L.control.zoom({ position: 'bottomright' }).addTo(map)
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     className: 'night-tiles',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map)
+  // a tile that fails to load is tried twice more instead of staying a black square
+  tiles.on('tileerror', ({ tile }) => {
+    const tries = Number(tile.dataset.tries || 0)
+    if (tries >= 2) return
+    tile.dataset.tries = tries + 1
+    setTimeout(() => {
+      tile.src = tile.src.split('?')[0] + '?retry=' + (tries + 1)
+    }, 800 * (tries + 1))
+  })
+  // the map's box can change after it is created (fonts, panel, window), so keep it filled
+  new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById('map'))
   directionLines.addTo(map)
   savedMarkers.addTo(map)
   spotMarker = L.marker([state.place.lat, state.place.lon], {
