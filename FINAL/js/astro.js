@@ -106,6 +106,13 @@ export function skyAt(date, latitude, longitude) {
   }
 }
 
+// altitude and azimuth of the Sun or Moon only, cheaper than skyAt()
+export function bodyPosition(name, date, latitude, longitude) {
+  const time = A.MakeTime(date)
+  const observer = new A.Observer(latitude, longitude, 0)
+  return horizontal(name === 'moon' ? A.Body.Moon : A.Body.Sun, time, observer)
+}
+
 export function sunAltitude(date, latitude, longitude) {
   const time = A.MakeTime(date)
   const observer = new A.Observer(latitude, longitude, 0)

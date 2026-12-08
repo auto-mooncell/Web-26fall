@@ -101,11 +101,15 @@
 }
 
 .legend-line.sunset {
-  background: var(--orange-9);
+  background: var(--orange-11);
 }
 
 .legend-line.moon {
-  background: var(--iris-11);
+  background: repeating-linear-gradient(90deg, var(--iris-11) 0 3px, transparent 3px 6px);
+}
+
+.legend-line.horizon {
+  background: repeating-linear-gradient(90deg, var(--slate-8) 0 4px, transparent 4px 8px);
 }
 
 .spot-marker {
@@ -243,53 +247,189 @@
 .light-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Card shape follows shadcn/ui's Card (rounded-xl, 1px border, soft shadow);
+   colours use Radix Colors' 12-step scales: 2-3 background, 6 border,
+   9 solid, 11 text. Golden (amber, 45°) and blue hour (iris, 240°) are
+   complementary hues; sunset orange sits next to amber. */
+.light {
+  --a2: #1d180f;
+  --a3: #302008;
+  --a4: #3f2700;
+  --a6: #5c3d05;
+  --a9: #ffc53d;
+  --a11: #ffca16;
+  --a12: #ffe7b3;
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 14px 14px 12px;
+  border: 1px solid color-mix(in srgb, var(--a6) 70%, transparent);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--a4) 85%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--a2), var(--slate-2));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  color: var(--slate-12);
+  text-decoration: none;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.light:hover {
+  transform: translateY(-2px);
+  border-color: var(--a6);
+}
+
+.light.sunset {
+  --a2: #1e160f;
+  --a3: #331e0b;
+  --a4: #462100;
+  --a6: #66350c;
+  --a9: #f76b15;
+  --a11: #ffa057;
+  --a12: #ffe0c2;
+}
+
+.light.blue {
+  --a2: #171625;
+  --a3: #202248;
+  --a4: #262a65;
+  --a6: #3d3e82;
+  --a9: #5b5bd6;
+  --a11: #b1a9ff;
+  --a12: #e0dffe;
+}
+
+.light-top {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 
-.light {
-  position: relative;
-  overflow: hidden;
-  padding: 14px;
-  border: 1px solid var(--slate-4);
-  border-radius: 14px;
-  background: var(--slate-2);
-}
-
-.light::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--tone);
+.light .chip {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--a4);
+  color: var(--a11);
+  font-size: 15px;
 }
 
 .light .when {
-  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--a11);
+}
+
+.light .length {
+  margin-left: auto;
   font-size: 12px;
   color: var(--slate-10);
 }
 
 .light h3 {
-  margin: 2px 0 6px;
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 400;
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--a12);
 }
 
 .light .times {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--slate-12);
+}
+
+.light .times span {
+  margin: 0 4px;
+  color: var(--slate-9);
+  font-weight: 400;
+}
+
+.glow-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--a3);
+  overflow: hidden;
+}
+
+.glow-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--a9), var(--a11));
+  box-shadow: 0 0 10px var(--a9);
 }
 
 .light .verdict {
-  margin: 8px 0 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin: 4px 0 0;
   font-size: 12px;
   color: var(--slate-11);
 }
 
 .light .verdict i {
-  margin-right: 4px;
+  color: var(--a11);
+}
+
+.light .verdict b {
+  margin-left: auto;
+  font-weight: 500;
+  color: var(--a11);
+}
+
+.map-label {
+  padding: 3px 7px;
+  border: 1px solid var(--slate-6);
+  border-radius: 6px;
+  background: rgb(24 25 27 / 0.92);
+  color: var(--slate-12);
+  font-family: var(--font-text);
+  font-size: 11px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.map-label::before {
+  display: none;
+}
+
+.map-label.hour {
+  padding: 1px 4px;
+  border-color: transparent;
+  background: transparent;
+  color: #ffe7b3;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.9);
+}
+
+.map-label.sunrise {
+  color: #ffca16;
+}
+
+.map-label.sunset {
+  color: #ffa057;
+}
+
+.map-label.moonrise {
+  color: #b1a9ff;
+}
+
+.map-label.polar {
+  width: 210px;
+  white-space: normal;
+  color: #e0dffe;
+  border-color: #3d3e82;
+  background: rgb(23 22 37 / 0.94);
 }
 
 .night {

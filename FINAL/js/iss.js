@@ -1,5 +1,5 @@
 // The International Space Station: where it is, and when it can be seen.
-// Orbit data from CelesTrak, propagated with satellite.js (MIT licence).
+// Orbit data from ARISS or CelesTrak, propagated with satellite.js (MIT licence).
 
 import * as satellite from '../vendor/satellite.esm.js'
 import { sunVectorKm, sunAltitude } from './astro.js'
@@ -9,6 +9,23 @@ const TLE_TTL = 12 * 3600 * 1000
 const EARTH_RADIUS_KM = 6371
 const DEG = Math.PI / 180
 
+const TLE_SOURCES = [
+  'https://live.ariss.org/iss.txt',
+  'https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE',
+  'data/iss.txt',
+]
+
+async function fetchTle(url) {
+  const response = await fetch(url)
+  if (!response.ok) return null
+  const lines = (await response.text()).trim().split(/\r?\n/).map((line) => line.trim())
+  const line1 = lines.find((line) => line.startsWith('1 25544'))
+  const line2 = lines.find((line) => line.startsWith('2 25544'))
+  return line1 && line2 ? { line1, line2 } : null
+}
+
+// live sources first; data/iss.txt is a copy kept in the repo for when
+// both are offline or rate-limited
 export async function loadIss() {
   let cached = null
   try {
@@ -17,15 +34,17 @@ export async function loadIss() {
     cached = null
   }
   if (!cached || Date.now() - cached.fetched > TLE_TTL) {
-    try {
-      const response = await fetch('https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE')
-      const lines = (await response.text()).trim().split(/\r?\n/)
-      if (lines.length >= 3) {
-        cached = { fetched: Date.now(), line1: lines[1].trim(), line2: lines[2].trim() }
-        localStorage.setItem(TLE_KEY, JSON.stringify(cached))
+    for (const url of TLE_SOURCES) {
+      try {
+        const tle = await fetchTle(url)
+        if (tle) {
+          cached = { fetched: Date.now(), ...tle }
+          localStorage.setItem(TLE_KEY, JSON.stringify(cached))
+          break
+        }
+      } catch {
+        // try the next source
       }
-    } catch {
-      // offline: fall back to whatever was cached before, however old
     }
   }
   return cached ? satellite.twoline2satrec(cached.line1, cached.line2) : null

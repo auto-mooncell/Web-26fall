@@ -1,4 +1,4 @@
-import { sunTimes, moonTimes, skyAt } from './astro.js'
+import { sunTimes, moonTimes, skyAt, bodyPosition } from './astro.js'
 import * as places from './place.js'
 import { loadIss, issPasses } from './iss.js'
 
@@ -137,27 +137,36 @@ function renderDayTabs() {
   })
 }
 
-function lightCard(when, title, range, tone) {
+function lightCard(when, title, range, tone, icon) {
   const cloud = places.cloudAt(state.weather, middle(range) || new Date(0))
   const chance = colourChance(cloud)
-  const cloudText = cloud === null ? '' : ` · ${Math.round(cloud * 100)}% cloud`
-  const link = range[0] ? `<a class="sr-only" href="${skyLink(range[0])}">See ${title} in the sky</a>` : ''
-  return `<article class="light" style="--tone: ${tone}">
-    <p class="when">${when}</p>
+  const cloudText = cloud === null ? '' : `${Math.round(cloud * 100)}% cloud`
+  const minutes = range[0] && range[1] ? Math.round((range[1] - range[0]) / 60000) : 0
+  return `<a class="light ${tone}" href="${range[0] ? skyLink(range[0]) : '#'}" aria-label="See ${when.toLowerCase()} ${title.toLowerCase()} in the sky">
+    <div class="light-top">
+      <span class="chip"><i class="ph-fill ${icon}"></i></span>
+      <span class="when">${when}</span>
+      <span class="length">${minutes} min</span>
+    </div>
     <h3>${title}</h3>
-    <p class="times">${fmt(range[0])}–${fmt(range[1])}</p>
-    <p class="verdict"><i class="ph ${chance.icon}"></i>${chance.text}${cloudText}</p>
-    ${link}
-  </article>`
+    <p class="times">${fmt(range[0])}<span>–</span>${fmt(range[1])}</p>
+    <div class="glow-bar"><i style="width: ${Math.min(100, minutes)}%"></i></div>
+    <p class="verdict"><i class="ph ${chance.icon}"></i><span>${chance.text}</span><b>${cloudText}</b></p>
+  </a>`
 }
 
 function renderLight() {
   const t = state.days[state.dayIndex].times
+  // near the poles the sun can stay low all day, so morning and evening merge
+  const goldenAllDay = t.morningGolden[0] && t.eveningGolden[1] && !t.morningGolden[1] && !t.eveningGolden[0]
+  const blueAllDay = t.morningBlue[0] && t.eveningBlue[1] && !t.morningBlue[1] && !t.eveningBlue[0]
+  const golden = goldenAllDay ? [t.morningGolden[0], t.eveningGolden[1]] : null
+  const blue = blueAllDay ? [t.morningBlue[0], t.eveningBlue[1]] : null
   $('#light-grid').innerHTML = [
-    lightCard('Morning', 'Blue hour', t.morningBlue, 'var(--iris-9)'),
-    lightCard('Morning', 'Golden hour', t.morningGolden, 'var(--amber-9)'),
-    lightCard('Evening', 'Golden hour', t.eveningGolden, 'var(--orange-9)'),
-    lightCard('Evening', 'Blue hour', t.eveningBlue, 'var(--iris-9)'),
+    lightCard(blueAllDay ? 'All day' : 'Morning', 'Blue hour', blue || t.morningBlue, 'blue', 'ph-moon-stars'),
+    lightCard(goldenAllDay ? 'All day' : 'Morning', 'Golden hour', golden || t.morningGolden, 'golden', 'ph-sun-horizon'),
+    lightCard(goldenAllDay ? 'All day' : 'Evening', 'Golden hour', golden || t.eveningGolden, 'sunset', 'ph-sun-horizon'),
+    lightCard(blueAllDay ? 'All day' : 'Evening', 'Blue hour', blue || t.eveningBlue, 'blue', 'ph-moon-stars'),
   ].join('')
   $('#open-sky').href = skyLink(t.eveningGolden[0] || state.days[state.dayIndex].start)
 }
@@ -246,21 +255,75 @@ function renderSaved() {
   })
 }
 
+// A sun-path diagram laid on the map: the horizon is a circle round the
+// spot, the zenith is the spot itself, and a body at altitude h sits at
+// (1 - h/90) of the radius along its compass bearing.
+function domePoint(azimuth, altitude, radiusKm) {
+  const { lat, lon } = state.place
+  return destination(lat, lon, azimuth, radiusKm * (1 - Math.max(0, altitude) / 90))
+}
+
+function trackOf(body, from, to) {
+  const { lat, lon } = state.place
+  const points = []
+  for (let t = from.getTime(); t <= to.getTime(); t += 10 * 60000) {
+    const date = new Date(t)
+    const p = bodyPosition(body, date, lat, lon)
+    if (p.altitude >= 0) points.push({ date, ...p })
+  }
+  return points
+}
+
+function label(latlng, text, className, direction = 'top') {
+  return L.tooltip({ permanent: true, direction, offset: [0, direction === 'bottom' ? 6 : -6], className: `map-label ${className}` })
+    .setLatLng(latlng)
+    .setContent(text)
+}
+
 function drawDirections() {
   directionLines.clearLayers()
   const day = state.days[state.dayIndex]
   const { lat, lon } = state.place
   const km = 5 * Math.pow(2, 12 - map.getZoom())
-  const lines = [
-    [day.times.sunrise, 'sun', '#ffc53d'],
-    [day.times.sunset, 'sun', '#f76b15'],
-    [day.moon.rise, 'moon', '#b1a9ff'],
+
+  L.circle([lat, lon], { radius: km * 1000, color: '#b0b4ba', opacity: 0.55, weight: 1.5, dashArray: '4 6', fill: false, interactive: false }).addTo(directionLines)
+
+  const sun = trackOf('sun', day.start, new Date(day.start.getTime() + 86400000))
+  for (let i = 1; i < sun.length; i++) {
+    const color = sun[i].altitude < 6 ? '#ffa057' : '#ffc53d'
+    L.polyline([domePoint(sun[i - 1].azimuth, sun[i - 1].altitude, km), domePoint(sun[i].azimuth, sun[i].altitude, km)], { color, weight: 4, opacity: 0.95, lineCap: 'round', interactive: false }).addTo(directionLines)
+  }
+  sun.filter((p) => p.date.getMinutes() === 0 || sun.length < 3).forEach((p) => {
+    const at = domePoint(p.azimuth, p.altitude, km)
+    L.circleMarker(at, { radius: 3.5, color: '#16120c', weight: 2, fillColor: '#ffe7b3', fillOpacity: 1, interactive: false }).addTo(directionLines)
+    const hour = Number(fmt(p.date).slice(0, 2))
+    if (hour % 2 === 0) label(at, fmt(p.date).slice(0, 2), 'hour').addTo(directionLines)
+  })
+
+  const nightStart = day.times.sunset || new Date(day.start.getTime() + 64800000)
+  const nightEnd = day.next.sunrise || new Date(day.start.getTime() + 115200000)
+  const moon = trackOf('moon', nightStart, nightEnd)
+  if (moon.length > 1) {
+    L.polyline(moon.map((p) => domePoint(p.azimuth, p.altitude, km)), { color: '#b1a9ff', weight: 3, opacity: 0.85, dashArray: '2 7', lineCap: 'round', interactive: false }).addTo(directionLines)
+  }
+
+  const ends = [
+    [day.times.sunrise, 'sun', 'Sunrise', 'sunrise'],
+    [day.times.sunset, 'sun', 'Sunset', 'sunset'],
+    [day.moon.rise, 'moon', 'Moonrise', 'moonrise'],
   ]
-  for (const [date, body, color] of lines) {
+  const colors = { sunrise: '#ffc53d', sunset: '#f76b15', moonrise: '#b1a9ff' }
+  for (const [date, body, name, kind] of ends) {
     if (!date) continue
-    const sky = skyAt(date, lat, lon)
-    const azimuth = body === 'sun' ? sky.sun.azimuth : sky.moon.azimuth
-    L.polyline([[lat, lon], destination(lat, lon, azimuth, km)], { color, weight: 3, opacity: 0.9, lineCap: 'round' }).addTo(directionLines)
+    const azimuth = bodyPosition(body, date, lat, lon).azimuth
+    const end = destination(lat, lon, azimuth, km * 1.08)
+    L.polyline([[lat, lon], end], { color: colors[kind], weight: 2, opacity: 0.7, dashArray: kind === 'moonrise' ? '1 6' : null, lineCap: 'round', interactive: false }).addTo(directionLines)
+    label(end, `${name} ${fmt(date)} · ${Math.round(azimuth)}°`, kind, kind === 'moonrise' ? 'bottom' : 'top').addTo(directionLines)
+  }
+  if (sun.length === 0) {
+    label([lat, lon], 'Polar night: the sun stays below the horizon all day', 'polar', 'bottom').addTo(directionLines)
+  } else if (!day.times.sunrise && !day.times.sunset) {
+    label([lat, lon], 'Midnight sun: the sun never sets today', 'polar', 'bottom').addTo(directionLines)
   }
 }
 

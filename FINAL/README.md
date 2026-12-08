@@ -20,7 +20,7 @@ seeing. It has three pages:
 | Page | What it does |
 |---|---|
 | [Sky](https://auto-mooncell.github.io/Web-26fall/FINAL/) | A full-screen sky you can drag, zoom and scrub through a whole day. Click any star, planet, the Moon or the space station for details. On a phone, **Look up** turns the phone into a window onto the sky. |
-| [Chase the light](https://auto-mooncell.github.io/Web-26fall/FINAL/plan.html) | A map planner. Pick a spot to get the week's golden and blue hours with the forecast cloud at those times, a stargazing score for each night, the directions of sunrise, sunset and moonrise drawn on the map, and the space station's passes. |
+| [Chase the light](https://auto-mooncell.github.io/Web-26fall/FINAL/plan.html) | A map planner. Pick a spot to get the week's golden and blue hours with the forecast cloud at those times, a stargazing score for each night, a sun-path diagram on the map (the sun's arc with hourly marks, sunrise, sunset and moonrise bearings, and the moon's path that night), and the space station's passes. |
 | [About](https://auto-mooncell.github.io/Web-26fall/FINAL/about.html) | How the sky is calculated, what the light phases mean, and credits for every library and dataset. |
 
 | | |
