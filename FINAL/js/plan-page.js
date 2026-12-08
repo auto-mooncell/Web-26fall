@@ -207,17 +207,18 @@ function renderWeek() {
   gsap.from('.bar', { scaleY: 0, transformOrigin: 'bottom', duration: 0.6, stagger: 0.03, ease: 'power3.out' })
 }
 
+// the block only shows when there is a pass worth going out for this week
 function renderPasses() {
+  const block = $('#passes-block')
   const list = $('#passes')
   if (!state.iss) {
-    list.innerHTML = state.issLoaded ? '<li class="note">Orbit data could not be loaded.</li>' : '<li class="note">Working out the orbit…</li>'
+    block.hidden = state.issLoaded
+    list.innerHTML = '<li class="note">Working out the orbit…</li>'
     return
   }
-  const passes = issPasses(state.iss, new Date(), 3, state.place.lat, state.place.lon).filter((pass) => pass.visible)
-  if (passes.length === 0) {
-    list.innerHTML = '<li class="note"><i class="ph ph-eye-slash"></i>No visible passes in the next three days</li>'
-    return
-  }
+  const passes = issPasses(state.iss, new Date(), 7, state.place.lat, state.place.lon).filter((pass) => pass.visible)
+  block.hidden = passes.length === 0
+  if (block.hidden) return
   list.innerHTML = passes
     .slice(0, 4)
     .map((pass) => {

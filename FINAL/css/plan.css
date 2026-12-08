@@ -173,6 +173,7 @@
   border-left: 1px solid var(--slate-4);
   scrollbar-width: thin;
   scrollbar-color: var(--slate-6) transparent;
+  mask-image: linear-gradient(to bottom, transparent 56px, #000 84px);
 }
 
 .panel-head h1 {
@@ -642,9 +643,20 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
+  .plan-page::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 999;
+    height: 128px;
+    background: linear-gradient(var(--slate-1) 70%, transparent);
+    pointer-events: none;
+  }
+
   .panel {
     overflow: visible;
     padding: 24px 18px 40px;
+    mask-image: none;
     border-left: 0;
     border-top: 1px solid var(--slate-4);
   }

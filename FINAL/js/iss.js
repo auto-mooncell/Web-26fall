@@ -88,10 +88,13 @@ export function issPasses(satrec, from, days, lat, lon) {
   const passes = []
   const end = from.getTime() + days * 86400000
   let current = null
-  for (let t = from.getTime(); t < end; t += 20000) {
+  let step = 20000
+  for (let t = from.getTime(); t < end; t += step) {
     const date = new Date(t)
     const look = issAt(satrec, date, lat, lon)
     if (!look) continue
+    // far below the horizon it cannot rise within two minutes, so skip ahead
+    step = look.altitude < -30 ? 120000 : 20000
     if (look.altitude > 10) {
       if (!current) {
         current = { start: date, startAz: look.azimuth, max: look, maxDate: date, visibleSeconds: 0 }
