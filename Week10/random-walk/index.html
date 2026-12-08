@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Random City Walk, interactive — City, Remembered</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <article class="ticket">
+      <header class="poster">
+        <p class="presents">City, Remembered presents</p>
+        <h1 class="billing" id="billing"></h1>
+        <p class="where-when" id="where-when"></p>
+      </header>
+
+      <figure class="walk-photo">
+        <img id="photo" src="" alt="" />
+        <figcaption id="photo-credit"></figcaption>
+      </figure>
+
+      <p class="status" id="status"></p>
+
+      <section class="order">
+        <h2>Your walk</h2>
+
+        <p class="line" id="summary"></p>
+        <p class="line" id="distance-line"></p>
+        <p class="line" id="time-line"></p>
+        <p class="line" id="fare-line"></p>
+        <p class="line" id="share-line"></p>
+
+        <p class="total">
+          <span>Total spend</span>
+          <strong id="total"></strong>
+        </p>
+
+        <p class="fine-print" id="fine-print"></p>
+      </section>
+
+      <section class="controls">
+        <div class="qty">
+          <span class="qty-label">People</span>
+          <button id="people-minus" type="button" aria-label="One fewer person">−</button>
+          <span class="count" id="people-count"></span>
+          <button id="people-plus" type="button" aria-label="One more person">+</button>
+        </div>
+
+        <div class="qty">
+          <span class="qty-label">Stops</span>
+          <button id="stops-minus" type="button" aria-label="One fewer stop">−</button>
+          <span class="count" id="stops-count"></span>
+          <button id="stops-plus" type="button" aria-label="One more stop">+</button>
+        </div>
+
+        <div class="promo">
+          <label for="budget">Budget per person ($)</label>
+          <input id="budget" type="number" min="0" step="5" value="50" />
+          <p class="promo-msg" id="budget-msg"></p>
+        </div>
+
+        <button class="roll" id="roll" type="button">New walk</button>
+        <button class="reset" id="reset" type="button">Start over</button>
+      </section>
+
+      <section class="lineup-wrap">
+        <h2>Route</h2>
+        <ul class="lineup" id="route"></ul>
+        <p class="tagline" id="tagline"></p>
+      </section>
+    </article>
+
+    <script>
+      const cities = ['New York', 'Tokyo', 'Paris', 'Shanghai']
+      const photos = ['img/new-york.jpg', 'img/tokyo.jpg', 'img/paris.jpg', 'img/shanghai.jpg']
+      const photoAlts = [
+        'Crowds and taxis crossing Times Square under large illuminated signs',
+        'Two people walking down a tree-lined street in Tokyo',
+        'A long, nearly empty Paris street lined with stone buildings',
+        'Plane trees arching over a quiet stretch of Wukang Road in Shanghai',
+      ]
+      const photoCredits = [
+        'Photo: Aaron Sebastian / Unsplash',
+        'Photo: James Pere / Unsplash',
+        'Photo: JLPC / CC BY-SA 3.0',
+        'Photo: SSYoung / CC BY-SA 4.0',
+      ]
+
+      const stops = [
+        'a corner café',
+        'a used bookshop',
+        'a park bench',
+        'a street market',
+        'a ferry pier',
+        'a record shop',
+        'a bakery',
+        'a noodle counter',
+      ]
+      const weathers = ['clear', 'drizzly', 'windy', 'foggy', 'sunny']
+      const days = ['Saturday', 'Sunday', 'a weekday afternoon']
+      const accents = ['#a63b31', '#2f6f4e', '#3b4c9c', '#b4622a', '#6b3f7a']
+      const taglines = [
+        'Look closely. Keep the trace.',
+        'Walk slower than you think you should.',
+        'Every stop counts as a memory.',
+      ]
+
+      const walkingSpeedKmh = 4.5
+      const fareEachWay = 2.9
+      const MIN_PEOPLE = 1
+      const MAX_PEOPLE = 6
+      const MIN_STOPS = 3
+      const MAX_STOPS = 6
+      const START_PEOPLE = 2
+      const START_STOPS = 4
+      const START_BUDGET = 50
+
+      function pickRandom(list) {
+        const index = Math.floor(Math.random() * list.length)
+        return list[index]
+      }
+
+      function randomBetween(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min
+      }
+
+      // state: everything that can change
+      let groupSize = START_PEOPLE
+      let numberOfStops = START_STOPS
+      let budgetPerPerson = START_BUDGET
+
+      let cityIndex
+      let weather
+      let day
+      let temperature
+      let distanceKm
+      let startHour
+      let tagline
+      let accent
+
+      // six stops are rolled; render() shows the first numberOfStops
+      let routeStops = []
+      let routeMinutes = []
+      let routeCosts = []
+
+      function rollWalk() {
+        cityIndex = randomBetween(0, cities.length - 1)
+        weather = pickRandom(weathers)
+        day = pickRandom(days)
+        temperature = randomBetween(2, 28)
+        distanceKm = randomBetween(20, 99) / 10
+        startHour = randomBetween(10, 15)
+        tagline = pickRandom(taglines)
+        accent = pickRandom(accents)
+
+        routeStops = []
+        routeMinutes = []
+        routeCosts = []
+        const startIndex = randomBetween(0, stops.length - 1)
+
+        for (let i = 0; i < MAX_STOPS; i++) {
+          routeStops.push(stops[(startIndex + i) % stops.length])
+          routeMinutes.push(randomBetween(10, 35))
+          routeCosts.push(randomBetween(3, 14) + 0.5)
+        }
+      }
+
+      function render() {
+        const city = cities[cityIndex]
+
+        const walkingMinutes = Math.round((distanceKm / walkingSpeedKmh) * 60)
+        const minutesPerLeg = Math.round(walkingMinutes / numberOfStops)
+
+        let stopMinutes = 0
+        let stopSpend = 0
+        let elapsed = 0
+        let routeHTML = ''
+
+        for (let i = 0; i < numberOfStops; i++) {
+          elapsed = elapsed + minutesPerLeg
+          stopMinutes = stopMinutes + routeMinutes[i]
+          stopSpend = stopSpend + routeCosts[i]
+
+          const arrival = startHour * 60 + elapsed
+          const hour = Math.floor(arrival / 60)
+          const minute = arrival % 60
+          const clock = `${hour}:${minute < 10 ? '0' + minute : minute}`
+          const stripe = i % 2 === 0 ? 'stripe' : ''
+
+          routeHTML += `<li class="${stripe}"><span class="time">${clock}</span><span class="stop">${routeStops[i]}</span><span class="cost">$${routeCosts[i].toFixed(2)}</span></li>`
+
+          elapsed = elapsed + routeMinutes[i]
+        }
+
+        const totalMinutes = walkingMinutes + stopMinutes
+        const hours = Math.floor(totalMinutes / 60)
+        const minutes = totalMinutes % 60
+
+        const fares = fareEachWay * 2
+        const spendPerPerson = stopSpend + fares
+        const groupSpend = spendPerPerson * groupSize
+
+        const needsAJacket = temperature < 12
+        const isLongWalk = totalMinutes > 180
+        const isOverBudget = spendPerPerson > budgetPerPerson
+
+        let status
+        if (isOverBudget) {
+          const overBy = spendPerPerson - budgetPerPerson
+          status = `Over budget by $${overBy.toFixed(2)} — drop a stop`
+        } else if (isLongWalk) {
+          status = 'A long day — wear good shoes'
+        } else {
+          status = 'An easy walk'
+        }
+
+        const jacketNote = needsAJacket ? 'Bring a jacket.' : 'Leave the jacket at home.'
+        const peopleWord = groupSize === 1 ? 'person' : 'people'
+        const timeText = hours === 0 ? `${minutes} min` : `${hours} h ${minutes} min`
+        const leftOver = budgetPerPerson - spendPerPerson
+        const budgetMsg = isOverBudget
+          ? `$${Math.abs(leftOver).toFixed(2)} more than you planned`
+          : `$${leftOver.toFixed(2)} left over each`
+
+        document.querySelector('#billing').textContent = `A walk in ${city}`
+        document.querySelector('#where-when').textContent = `${day} · ${weather}, ${temperature}°C`
+        document.querySelector('#status').textContent = status
+
+        const photo = document.querySelector('#photo')
+        photo.src = photos[cityIndex]
+        photo.alt = photoAlts[cityIndex]
+        document.querySelector('#photo-credit').textContent = photoCredits[cityIndex]
+
+        document.querySelector('#summary').textContent =
+          `${numberOfStops} stops across ${distanceKm.toFixed(1)} km of ${city}, starting at ${startHour}:00`
+        document.querySelector('#distance-line').textContent =
+          `On foot  —  ${walkingMinutes} min at ${walkingSpeedKmh} km/h`
+        document.querySelector('#time-line').textContent = `Whole walk  —  ${timeText}`
+        document.querySelector('#fare-line').textContent = `Metro there and back  —  $${fares.toFixed(2)} each`
+        document.querySelector('#share-line').textContent =
+          `Group of ${groupSize} ${peopleWord}  —  $${spendPerPerson.toFixed(2)} each`
+        document.querySelector('#total').textContent = `$${groupSpend.toFixed(2)}`
+        document.querySelector('#fine-print').textContent =
+          `${jacketNote} Budget is $${budgetPerPerson.toFixed(2)} a person; you are spending $${spendPerPerson.toFixed(2)}.`
+
+        document.querySelector('#route').innerHTML = routeHTML
+        document.querySelector('#tagline').textContent = tagline
+        document.body.style.setProperty('--accent', accent)
+
+        document.querySelector('#people-count').textContent = groupSize
+        document.querySelector('#stops-count').textContent = numberOfStops
+        const budgetLine = document.querySelector('#budget-msg')
+        budgetLine.textContent = budgetMsg
+        budgetLine.classList.toggle('ok', !isOverBudget)
+
+        document.querySelector('#people-minus').disabled = groupSize === MIN_PEOPLE
+        document.querySelector('#people-plus').disabled = groupSize === MAX_PEOPLE
+        document.querySelector('#stops-minus').disabled = numberOfStops === MIN_STOPS
+        document.querySelector('#stops-plus').disabled = numberOfStops === MAX_STOPS
+      }
+
+      function handlePeopleMinus() {
+        if (groupSize > MIN_PEOPLE) {
+          groupSize = groupSize - 1
+          render()
+        }
+      }
+
+      function handlePeoplePlus() {
+        if (groupSize < MAX_PEOPLE) {
+          groupSize = groupSize + 1
+          render()
+        }
+      }
+
+      function handleStopsMinus() {
+        if (numberOfStops > MIN_STOPS) {
+          numberOfStops = numberOfStops - 1
+          render()
+        }
+      }
+
+      function handleStopsPlus() {
+        if (numberOfStops < MAX_STOPS) {
+          numberOfStops = numberOfStops + 1
+          render()
+        }
+      }
+
+      // empty or negative input counts as $0
+      function handleBudget(event) {
+        const typed = Number(event.target.value)
+        budgetPerPerson = typed > 0 ? typed : 0
+        render()
+      }
+
+      function handleRoll() {
+        rollWalk()
+        render()
+      }
+
+      function handleReset() {
+        groupSize = START_PEOPLE
+        numberOfStops = START_STOPS
+        budgetPerPerson = START_BUDGET
+        document.querySelector('#budget').value = START_BUDGET
+        rollWalk()
+        render()
+      }
+
+      document.querySelector('#people-minus').addEventListener('click', handlePeopleMinus)
+      document.querySelector('#people-plus').addEventListener('click', handlePeoplePlus)
+      document.querySelector('#stops-minus').addEventListener('click', handleStopsMinus)
+      document.querySelector('#stops-plus').addEventListener('click', handleStopsPlus)
+      document.querySelector('#budget').addEventListener('input', handleBudget)
+      document.querySelector('#roll').addEventListener('click', handleRoll)
+      document.querySelector('#reset').addEventListener('click', handleReset)
+
+      rollWalk()
+      render()
+    </script>
+  </body>
+</html>
