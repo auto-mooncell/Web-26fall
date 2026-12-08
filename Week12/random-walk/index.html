@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Random City Walk, with objects — City, Remembered</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <article class="ticket">
+      <header class="poster">
+        <button class="theme" id="theme" type="button"></button>
+        <p class="presents" id="city"></p>
+        <h1 class="billing" id="billing"></h1>
+        <p class="where-when" id="where-when"></p>
+      </header>
+
+      <figure class="walk-photo">
+        <img id="photo" src="" alt="" />
+        <figcaption id="photo-credit"></figcaption>
+      </figure>
+
+      <p class="status" id="status"></p>
+
+      <section class="order">
+        <h2>Your walk</h2>
+
+        <p class="line" id="summary"></p>
+        <p class="line" id="time-line"></p>
+        <p class="line" id="fare-line"></p>
+        <p class="line" id="share-line"></p>
+
+        <p class="total">
+          <span>Total spend</span>
+          <strong id="total"></strong>
+        </p>
+
+        <p class="fine-print" id="fine-print"></p>
+      </section>
+
+      <section class="details-wrap">
+        <h2>About this walk</h2>
+        <dl class="details" id="details"></dl>
+      </section>
+
+      <section class="controls">
+        <div class="qty">
+          <span class="qty-label">People</span>
+          <button id="people-minus" type="button" aria-label="One fewer person">−</button>
+          <span class="count" id="people-count"></span>
+          <button id="people-plus" type="button" aria-label="One more person">+</button>
+        </div>
+
+        <div class="qty">
+          <span class="qty-label">Stops</span>
+          <button id="stops-minus" type="button" aria-label="One fewer stop">−</button>
+          <span class="count" id="stops-count"></span>
+          <button id="stops-plus" type="button" aria-label="One more stop">+</button>
+        </div>
+
+        <div class="promo">
+          <label for="budget">Budget per person ($)</label>
+          <input id="budget" type="number" min="0" step="5" value="50" />
+          <p class="promo-msg" id="budget-msg"></p>
+        </div>
+
+        <button class="roll" id="roll" type="button">Another walk</button>
+        <button class="reset" id="reset" type="button">Forget saved walk and start over</button>
+        <p class="saved-note" id="saved-note"></p>
+      </section>
+
+      <section class="lineup-wrap">
+        <h2>Route</h2>
+        <ul class="lineup" id="route"></ul>
+        <p class="tagline" id="tagline"></p>
+      </section>
+    </article>
+
+    <script>
+      /*
+        Part B: what happened to the methods after a reload?
+
+        I first saved the walk with JSON.stringify and used JSON.parse(...)
+        straight back as the current walk. The facts all came back, but
+        render() stopped on "walk.walkingMinutes is not a function".
+        JSON has no functions, so stringify silently left walkingMinutes()
+        and describe() out of the saved text.
+
+        Fix: the methods are not saved at all. The parsed facts go back
+        through makeWalk(), which puts the methods on again.
+      */
+
+      const walkingSpeedKmh = 4.5
+      const fareEachWay = 2.9
+      const MIN_PEOPLE = 1
+      const MAX_PEOPLE = 6
+      const MIN_STOPS = 3
+      const MAX_STOPS = 6
+      const START_PEOPLE = 2
+      const START_STOPS = 4
+      const START_BUDGET = 50
+      const STORAGE_KEY = 'savedWalk'
+
+      function makeWalk(facts) {
+        return {
+          ...facts,
+
+          walkingMinutes() {
+            return Math.round((this.distanceKm / walkingSpeedKmh) * 60)
+          },
+
+          describe(stopCount) {
+            return `${stopCount} stops across ${this.distanceKm.toFixed(1)} km, about ${this.walkingMinutes()} min on foot`
+          },
+        }
+      }
+
+      const walks = [
+        makeWalk({
+          id: 'times-square',
+          city: 'New York',
+          title: 'Times Square to Grand Central',
+          photo: 'img/new-york.jpg',
+          photoAlt: 'Crowds and taxis crossing Times Square under large illuminated signs',
+          photoCredit: 'Photo: Aaron Sebastian / Unsplash',
+          day: 'Saturday 12 December',
+          weather: 'clear',
+          temperature: 4,
+          distanceKm: 3.1,
+          startHour: 11,
+          isRainProof: true,
+          accent: '#a63b31',
+          tagline: 'Look up once you are past the signs.',
+          stops: [
+            { name: 'The red steps, Times Square', minutes: 10, cost: 0 },
+            { name: 'Hot chocolate in Bryant Park', minutes: 30, cost: 6.5 },
+            { name: 'Rose Main Reading Room, NYPL', minutes: 25, cost: 0 },
+            { name: 'Whispering gallery, Grand Central', minutes: 10, cost: 0 },
+            { name: 'Grand Central Market', minutes: 20, cost: 12 },
+            { name: 'Chrysler Building lobby', minutes: 10, cost: 0 },
+          ],
+          details: {
+            Start: '42 St – Times Sq station',
+            Finish: 'Chrysler Building',
+            'Best for': 'a cold, bright day',
+            'Look for': 'the constellations on the Grand Central ceiling',
+          },
+        }),
+        makeWalk({
+          id: 'harbour',
+          city: 'New York',
+          title: 'Battery Park and the harbour',
+          photo: 'img/new-york-harbour.jpg',
+          photoAlt: 'A crowd waiting along a waterfront railing, with the Statue of Liberty in the distance',
+          photoCredit: 'Photo: Jakub Hałun / CC BY 4.0',
+          day: 'Sunday 13 December',
+          weather: 'windy',
+          temperature: 6,
+          distanceKm: 2.6,
+          startHour: 13,
+          isRainProof: false,
+          accent: '#2f6f4e',
+          tagline: 'The ferry is free, and so is the view.',
+          stops: [
+            { name: 'Bowling Green', minutes: 10, cost: 0 },
+            { name: 'Stone Street', minutes: 15, cost: 0 },
+            { name: 'SeaGlass Carousel', minutes: 10, cost: 6 },
+            { name: 'Staten Island Ferry, there and back', minutes: 50, cost: 0 },
+            { name: 'Fraunces Tavern Museum', minutes: 30, cost: 10 },
+            { name: 'A hot dog on Pier 15', minutes: 15, cost: 4.5 },
+          ],
+          details: {
+            Start: 'South Ferry station',
+            Finish: 'Pier 15',
+            'Best for': 'a windy, clear afternoon',
+            'Look for': 'the Statue of Liberty from the ferry’s right side',
+          },
+        }),
+        makeWalk({
+          id: 'kappabashi',
+          city: 'Tokyo',
+          title: 'Kappabashi to Asakusa',
+          photo: 'img/tokyo-kappabashi.jpg',
+          photoAlt: 'Balconies shaped like a cream coffee cup and a red coffee cup on a Tokyo building',
+          photoCredit: 'Photo: Basile Morin / CC BY-SA 4.0',
+          day: 'Saturday 12 December',
+          weather: 'clear',
+          temperature: 9,
+          distanceKm: 2.4,
+          startHour: 10,
+          isRainProof: false,
+          accent: '#b4622a',
+          tagline: 'Buy one knife, not five.',
+          stops: [
+            { name: 'Kitchen shops on Kappabashi Dougu Street', minutes: 40, cost: 0 },
+            { name: 'Plastic food samples, Ganso Shokuhin Sample-ya', minutes: 20, cost: 12 },
+            { name: 'Kaminarimon gate', minutes: 10, cost: 0 },
+            { name: 'Snacks along Nakamise-dori', minutes: 25, cost: 6 },
+            { name: 'Senso-ji main hall', minutes: 20, cost: 0 },
+            { name: 'Melon pan at Kagetsudo', minutes: 10, cost: 3.5 },
+          ],
+          details: {
+            Start: 'Tawaramachi station',
+            Finish: 'Senso-ji',
+            'Best for': 'an early start, before the crowds',
+            'Look for': 'the giant chef’s head on the Niimi building',
+          },
+        }),
+        makeWalk({
+          id: 'reaumur',
+          city: 'Paris',
+          title: 'Rue Réaumur to the Opéra',
+          photo: 'img/paris.jpg',
+          photoAlt: 'A long, nearly empty Paris street lined with stone buildings',
+          photoCredit: 'Photo: JLPC / CC BY-SA 3.0',
+          day: 'Sunday 13 December',
+          weather: 'drizzly',
+          temperature: 8,
+          distanceKm: 2.9,
+          startHour: 11,
+          isRainProof: true,
+          accent: '#3b4c9c',
+          tagline: 'When it rains, stay under the glass roofs.',
+          stops: [
+            { name: 'Passage des Panoramas', minutes: 20, cost: 0 },
+            { name: 'Galerie Vivienne', minutes: 20, cost: 0 },
+            { name: 'Coffee by the Palais-Royal', minutes: 15, cost: 5 },
+            { name: 'Palais-Royal columns', minutes: 15, cost: 0 },
+            { name: 'Galeries Lafayette roof', minutes: 20, cost: 0 },
+            { name: 'Palais Garnier', minutes: 40, cost: 16 },
+          ],
+          details: {
+            Start: 'Réaumur – Sébastopol station',
+            Finish: 'Opéra',
+            'Best for': 'a wet morning',
+            'Look for': 'the glass roofs of the covered passages',
+          },
+        }),
+        makeWalk({
+          id: 'marais',
+          city: 'Paris',
+          title: 'Le Marais by the back streets',
+          photo: 'img/paris-marais.jpg',
+          photoAlt: 'The pale stone front of the Café de la Gare theatre in Paris',
+          photoCredit: 'Photo: Styx / CC BY-SA 3.0',
+          day: 'Saturday 12 December',
+          weather: 'foggy',
+          temperature: 7,
+          distanceKm: 2.2,
+          startHour: 14,
+          isRainProof: false,
+          accent: '#6b3f7a',
+          tagline: 'Walk into every courtyard that is open.',
+          stops: [
+            { name: 'Café de la Gare, rue du Temple', minutes: 10, cost: 0 },
+            { name: 'Marché des Enfants Rouges', minutes: 30, cost: 13 },
+            { name: 'Musée Carnavalet', minutes: 40, cost: 0 },
+            { name: 'Place des Vosges', minutes: 20, cost: 0 },
+            { name: 'Falafel on rue des Rosiers', minutes: 15, cost: 9 },
+            { name: 'Village Saint-Paul courtyards', minutes: 15, cost: 0 },
+          ],
+          details: {
+            Start: 'Rambuteau station',
+            Finish: 'Saint-Paul',
+            'Best for': 'a slow afternoon',
+            'Look for': 'the garden behind the Hôtel de Sully',
+          },
+        }),
+        makeWalk({
+          id: 'wukang',
+          city: 'Shanghai',
+          title: 'Wukang Road under the plane trees',
+          photo: 'img/shanghai.jpg',
+          photoAlt: 'Plane trees arching over a quiet stretch of Wukang Road in Shanghai',
+          photoCredit: 'Photo: SSYoung / CC BY-SA 4.0',
+          day: 'Sunday 13 December',
+          weather: 'sunny',
+          temperature: 11,
+          distanceKm: 3.4,
+          startHour: 10,
+          isRainProof: false,
+          accent: '#2f6f4e',
+          tagline: 'The old houses look best from across the road.',
+          stops: [
+            { name: 'Wukang Mansion corner', minutes: 15, cost: 0 },
+            { name: 'Ba Jin’s former residence', minutes: 30, cost: 0 },
+            { name: 'Coffee on Anfu Road', minutes: 20, cost: 5 },
+            { name: 'Columbia Circle', minutes: 25, cost: 0 },
+            { name: 'Xiangyang Park', minutes: 15, cost: 0 },
+            { name: 'Scallion pancakes on Huaihai Road', minutes: 10, cost: 2 },
+          ],
+          details: {
+            Start: 'Jiaotong University station',
+            Finish: 'Huaihai Road',
+            'Best for': 'a sunny morning',
+            'Look for': 'the plaques on the protected houses',
+          },
+        }),
+        makeWalk({
+          id: 'tianzifang',
+          city: 'Shanghai',
+          title: 'Tianzifang lanes',
+          photo: 'img/shanghai-tianzifang.jpg',
+          photoAlt: 'Painted folding fans and paper umbrellas filling the window of a small shop in Tianzifang',
+          photoCredit: 'Photo: xiquinhosilva / CC BY 2.0',
+          day: 'Saturday 12 December',
+          weather: 'drizzly',
+          temperature: 10,
+          distanceKm: 1.6,
+          startHour: 15,
+          isRainProof: false,
+          accent: '#a63b31',
+          tagline: 'Getting lost in the lanes is the point.',
+          stops: [
+            { name: 'Fan and umbrella shop, Lane 210', minutes: 15, cost: 8 },
+            { name: 'Tea tasting in a shikumen house', minutes: 30, cost: 10 },
+            { name: 'Photo gallery in Lane 248', minutes: 20, cost: 0 },
+            { name: 'Sheng jian bao on Taikang Road', minutes: 20, cost: 4 },
+            { name: 'Taikang Road food market', minutes: 15, cost: 3 },
+            { name: 'Plane trees on Ruijin Road', minutes: 15, cost: 0 },
+          ],
+          details: {
+            Start: 'Dapuqiao station',
+            Finish: 'Ruijin Road',
+            'Best for': 'a grey afternoon',
+            'Look for': 'the carved stone gate frames',
+          },
+        }),
+      ]
+
+      function pickRandom(list) {
+        return list[Math.floor(Math.random() * list.length)]
+      }
+
+      function loadSavedWalk() {
+        const raw = localStorage.getItem(STORAGE_KEY)
+
+        if (raw) {
+          return makeWalk(JSON.parse(raw))
+        }
+        return null
+      }
+
+      function saveWalk() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentWalk))
+      }
+
+      // state: everything that can change
+      let currentWalk = loadSavedWalk()
+      let saveState = currentWalk === null ? 'none' : 'restored'
+      let groupSize = START_PEOPLE
+      let numberOfStops = START_STOPS
+      let budgetPerPerson = START_BUDGET
+      let isNight = false
+
+      function render() {
+        const walk = currentWalk
+
+        let stopMinutes = 0
+        let stopSpend = 0
+        let elapsed = 0
+        let routeHTML = ''
+        const minutesPerLeg = Math.round(walk.walkingMinutes() / numberOfStops)
+
+        for (let i = 0; i < numberOfStops; i++) {
+          const stop = walk.stops[i]
+          elapsed = elapsed + minutesPerLeg
+          stopMinutes = stopMinutes + stop.minutes
+          stopSpend = stopSpend + stop.cost
+
+          const arrival = walk.startHour * 60 + elapsed
+          const hour = Math.floor(arrival / 60)
+          const minute = arrival % 60
+          const clock = `${hour}:${minute < 10 ? '0' + minute : minute}`
+          const stripe = i % 2 === 0 ? 'stripe' : ''
+          const price = stop.cost === 0 ? 'free' : `$${stop.cost.toFixed(2)}`
+
+          routeHTML += `<li class="${stripe}"><span class="time">${clock}</span><span class="stop">${stop.name}</span><span class="cost">${price}</span></li>`
+
+          elapsed = elapsed + stop.minutes
+        }
+
+        let detailsHTML = ''
+        const detailKeys = Object.keys(walk.details)
+        for (let i = 0; i < detailKeys.length; i++) {
+          const key = detailKeys[i]
+          detailsHTML += `<dt>${key}</dt><dd>${walk.details[key]}</dd>`
+        }
+
+        const totalMinutes = walk.walkingMinutes() + stopMinutes
+        const hours = Math.floor(totalMinutes / 60)
+        const minutes = totalMinutes % 60
+        const fares = fareEachWay * 2
+        const spendPerPerson = stopSpend + fares
+        const groupSpend = spendPerPerson * groupSize
+
+        const needsAJacket = walk.temperature < 12
+        const getsWet = walk.weather === 'drizzly' && !walk.isRainProof
+        const isLongWalk = totalMinutes > 180
+        const isOverBudget = spendPerPerson > budgetPerPerson
+
+        let status
+        if (isOverBudget) {
+          status = `Over budget by $${(spendPerPerson - budgetPerPerson).toFixed(2)} — drop a stop`
+        } else if (getsWet) {
+          status = 'Drizzle on an open-air walk — bring an umbrella'
+        } else if (isLongWalk) {
+          status = 'A long day — wear good shoes'
+        } else {
+          status = 'An easy walk'
+        }
+
+        const jacketNote = needsAJacket ? 'Bring a jacket.' : 'Leave the jacket at home.'
+        const peopleWord = groupSize === 1 ? 'person' : 'people'
+        const timeText = hours === 0 ? `${minutes} min` : `${hours} h ${minutes} min`
+        const leftOver = budgetPerPerson - spendPerPerson
+        const budgetMsg = isOverBudget
+          ? `$${Math.abs(leftOver).toFixed(2)} more than you planned`
+          : `$${leftOver.toFixed(2)} left over each`
+        let savedNote
+        if (saveState === 'restored') {
+          savedNote = 'This walk was saved in your browser and came back after a reload.'
+        } else if (saveState === 'saved') {
+          savedNote = 'Saved in your browser. Reload and it will still be here.'
+        } else {
+          savedNote = 'Nothing saved yet. Roll another walk to save one.'
+        }
+
+        document.querySelector('#city').textContent = `City, Remembered · ${walk.city}`
+        document.querySelector('#billing').textContent = walk.title
+        document.querySelector('#where-when').textContent = `${walk.day} · ${walk.weather}, ${walk.temperature}°C`
+        document.querySelector('#status').textContent = status
+
+        const photo = document.querySelector('#photo')
+        photo.src = walk.photo
+        photo.alt = walk.photoAlt
+        document.querySelector('#photo-credit').textContent = walk.photoCredit
+
+        document.querySelector('#summary').textContent = `${walk.describe(numberOfStops)}, from ${walk.startHour}:00`
+        document.querySelector('#time-line').textContent = `Whole walk  —  ${timeText}`
+        document.querySelector('#fare-line').textContent = `Metro there and back  —  $${fares.toFixed(2)} each`
+        document.querySelector('#share-line').textContent =
+          `Group of ${groupSize} ${peopleWord}  —  $${spendPerPerson.toFixed(2)} each`
+        document.querySelector('#total').textContent = `$${groupSpend.toFixed(2)}`
+        document.querySelector('#fine-print').textContent =
+          `${jacketNote} Budget is $${budgetPerPerson.toFixed(2)} a person; you are spending $${spendPerPerson.toFixed(2)}.`
+
+        document.querySelector('#details').innerHTML = detailsHTML
+        document.querySelector('#route').innerHTML = routeHTML
+        document.querySelector('#tagline').textContent = walk.tagline
+        document.body.style.setProperty('--accent', walk.accent)
+        document.body.classList.toggle('night', isNight)
+        document.querySelector('#theme').textContent = isNight ? 'Day' : 'Night'
+
+        document.querySelector('#people-count').textContent = groupSize
+        document.querySelector('#stops-count').textContent = numberOfStops
+        const budgetLine = document.querySelector('#budget-msg')
+        budgetLine.textContent = budgetMsg
+        budgetLine.classList.toggle('ok', !isOverBudget)
+        document.querySelector('#saved-note').textContent = savedNote
+
+        document.querySelector('#people-minus').disabled = groupSize === MIN_PEOPLE
+        document.querySelector('#people-plus').disabled = groupSize === MAX_PEOPLE
+        document.querySelector('#stops-minus').disabled = numberOfStops === MIN_STOPS
+        document.querySelector('#stops-plus').disabled = numberOfStops === MAX_STOPS
+      }
+
+      function handlePeopleMinus() {
+        if (groupSize > MIN_PEOPLE) {
+          groupSize = groupSize - 1
+          render()
+        }
+      }
+
+      function handlePeoplePlus() {
+        if (groupSize < MAX_PEOPLE) {
+          groupSize = groupSize + 1
+          render()
+        }
+      }
+
+      function handleStopsMinus() {
+        if (numberOfStops > MIN_STOPS) {
+          numberOfStops = numberOfStops - 1
+          render()
+        }
+      }
+
+      function handleStopsPlus() {
+        if (numberOfStops < MAX_STOPS) {
+          numberOfStops = numberOfStops + 1
+          render()
+        }
+      }
+
+      function handleBudget(event) {
+        const typed = Number(event.target.value)
+        budgetPerPerson = typed > 0 ? typed : 0
+        render()
+      }
+
+      function rollWalk() {
+        const others = walks.filter((walk) => walk.id !== currentWalk.id)
+        currentWalk = pickRandom(others)
+        saveWalk()
+        saveState = 'saved'
+      }
+
+      function handleRoll() {
+        rollWalk()
+        render()
+      }
+
+      function handleReset() {
+        localStorage.removeItem(STORAGE_KEY)
+        groupSize = START_PEOPLE
+        numberOfStops = START_STOPS
+        budgetPerPerson = START_BUDGET
+        document.querySelector('#budget').value = START_BUDGET
+        currentWalk = pickRandom(walks)
+        saveState = 'none'
+        render()
+      }
+
+      function handleTheme() {
+        isNight = !isNight
+        render()
+      }
+
+      document.querySelector('#people-minus').addEventListener('click', handlePeopleMinus)
+      document.querySelector('#people-plus').addEventListener('click', handlePeoplePlus)
+      document.querySelector('#stops-minus').addEventListener('click', handleStopsMinus)
+      document.querySelector('#stops-plus').addEventListener('click', handleStopsPlus)
+      document.querySelector('#budget').addEventListener('input', handleBudget)
+      document.querySelector('#roll').addEventListener('click', handleRoll)
+      document.querySelector('#reset').addEventListener('click', handleReset)
+      document.querySelector('#theme').addEventListener('click', handleTheme)
+
+      if (currentWalk === null) {
+        currentWalk = pickRandom(walks)
+      }
+      render()
+    </script>
+  </body>
+</html>

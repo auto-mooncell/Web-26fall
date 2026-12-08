@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Week 12 Try It: objects</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        max-width: 36rem;
+        margin: 3rem auto;
+        padding: 0 1rem;
+        font-family: Helvetica, Arial, sans-serif;
+        line-height: 1.5;
+        color: #16151a;
+        background: #f7f4ed;
+      }
+
+      .card {
+        padding: 1.25rem 1.5rem;
+        border: 1px solid #d8d3c7;
+        border-radius: 4px;
+        background: #fff;
+      }
+
+      .card h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.5rem;
+      }
+
+      .card p {
+        margin: 0.25rem 0;
+      }
+
+      .note {
+        color: #6c6a75;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+
+  <body>
+    <p class="note">Week 12 Try It exercises. Open the console to see sections 2–8 and 10.</p>
+
+    <section class="card">
+      <h1 id="cafe-name"></h1>
+      <p id="cafe-where"></p>
+      <p id="cafe-price"></p>
+    </section>
+
+    <script>
+      function pickRandom(list) {
+        return list[Math.floor(Math.random() * list.length)]
+      }
+
+      // 2. one object
+      const me = {
+        name: 'Mooncell',
+        borough: 'Brooklyn',
+        classes: 4,
+        hasEaten: true,
+      }
+      console.log(me)
+      me.foods = ['dumplings', 'a bagel', 'ramen']
+
+      // 3. dot and bracket notation
+      console.log(me.name)
+      console.log(me['borough'])
+      let key = 'name'
+      console.log(me[key])
+      key = 'classes'
+      console.log(me[key])
+      console.log(me.favouriteColour)
+
+      // 4. changing an object
+      me.classes = 5
+      me.year = 'senior'
+      me.foods.push('mango sticky rice')
+      console.log(me)
+      try {
+        me = { name: 'someone else' }
+      } catch (error) {
+        console.log(`4: ${error.message}`)
+      }
+
+      // 5. objects inside objects
+      const meNested = {
+        name: me.name,
+        home: { city: 'New York', borough: 'Brooklyn' },
+      }
+      console.log(meNested.home.city)
+      try {
+        console.log(meNested.hoem.city)
+      } catch (error) {
+        console.log(`5: ${error.message}`)
+      }
+
+      // 6. an array of objects
+      const cafes = [
+        { name: 'Ruby’s Café', neighbourhood: 'Nolita', coffee: 4.5, hasSeats: true },
+        { name: 'Abraço', neighbourhood: 'East Village', coffee: 4, hasSeats: false },
+        { name: 'Café Kitsuné', neighbourhood: 'Palais-Royal', coffee: 5, hasSeats: true },
+        { name: 'Glitch Coffee', neighbourhood: 'Jimbocho', coffee: 6, hasSeats: true },
+      ]
+      console.log(cafes[2].name)
+      for (let i = 0; i < cafes.length; i++) {
+        const seats = cafes[i].hasSeats ? 'with seats' : 'standing only'
+        console.log(`${cafes[i].name} in ${cafes[i].neighbourhood}, $${cafes[i].coffee}, ${seats}`)
+      }
+      const randomCafe = pickRandom(cafes)
+      console.log(randomCafe.name, randomCafe.coffee)
+
+      // 7. methods and this
+      const order = {
+        cafe: 'Abraço',
+        price: 4,
+        cups: 3,
+        total() {
+          return this.price * this.cups
+        },
+        sentence() {
+          return `${this.cups} coffees at ${this.cafe} cost $${this.total().toFixed(2)}`
+        },
+      }
+      console.log(order.total())
+      console.log(order.sentence())
+      order.cups = 5
+      console.log(order.sentence())
+
+      // 8. looping over keys
+      console.log(Object.keys(order))
+      console.log(Object.values(order))
+      console.log(Object.entries(order))
+      order.milk = 'oat'
+      const orderKeys = Object.keys(order)
+      for (let i = 0; i < orderKeys.length; i++) {
+        console.log(`${orderKeys[i]}: ${order[orderKeys[i]]}`)
+      }
+
+      // 9. an object on the page
+      const cafe = cafes[0]
+
+      function render() {
+        document.querySelector('#cafe-name').textContent = cafe.name
+        document.querySelector('#cafe-where').textContent = `${cafe.neighbourhood} · ${cafe.hasSeats ? 'seats inside' : 'standing only'}`
+        document.querySelector('#cafe-price').textContent = `Coffee $${cafe.coffee.toFixed(2)}`
+      }
+
+      render()
+      cafe.coffee = 5.25
+      render()
+
+      // 10. local storage
+      localStorage.setItem('cafe', cafe)
+      console.log(localStorage.getItem('cafe'))
+
+      localStorage.setItem('cafe', JSON.stringify(cafe))
+      const savedCafe = JSON.parse(localStorage.getItem('cafe'))
+      console.log(savedCafe.name, savedCafe.coffee + 1)
+
+      localStorage.setItem('cafes', JSON.stringify(cafes))
+      console.log(JSON.parse(localStorage.getItem('cafes'))[3].name)
+
+      localStorage.setItem('order', JSON.stringify(order))
+      const savedOrder = JSON.parse(localStorage.getItem('order'))
+      try {
+        savedOrder.total()
+      } catch (error) {
+        console.log(`10: ${error.message}`)
+      }
+
+      // figure it out: spread
+      const original = { name: 'Abraço', price: 4, address: { street: 'E 7th St' } }
+      const copy = { ...original }
+      copy.price = 5
+      console.log(original.price, copy.price)
+      copy.address.street = 'somewhere else'
+      console.log(original.address.street)
+    </script>
+  </body>
+</html>
