@@ -46,8 +46,8 @@ seeing. It has three pages:
    archive. The midterm was about remembering cities; this one is about what is over them.
 2. **References.** I studied how Stellarium, the *Night Sky* phone app and PhotoPills present the sky and the
    light, then wrote my own version. For the look I used open design systems rather than inventing one: Radix
-   Colors for the colour scales, Phosphor icons, Shoelace components, and the Instrument Serif / Geist type
-   pairing.
+   Colors for the colour scales, Phosphor icons, Shoelace components, and Roboto Flex, the typeface of the
+   open-source Stellarium Web planetarium.
 3. **Data first.** A Python script (kept out of the site) turns the open star catalogue, constellation lines,
    star distances and NASA's Milky Way map into one 200 KB `data/sky.json` and two JPEG textures.
 4. **The sky engine.** I wrote the atmosphere, star and line shaders (`js/shaders.js`) and the three.js scene

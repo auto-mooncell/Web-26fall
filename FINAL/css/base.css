@@ -1,6 +1,6 @@
 /* Shared tokens and pieces for every page.
    Neutral and accent colours are taken from Radix Colors (dark scales);
-   type is Instrument Serif for display, Geist for text, Geist Mono for numbers. */
+   type is Roboto Flex, the typeface Stellarium Web uses, with tabular figures for numbers. */
 
 :root {
   --slate-1: #111113;
@@ -26,9 +26,9 @@
   --tomato-11: #ff977d;
   --jade-11: #1fd8a4;
 
-  --font-display: 'Instrument Serif', 'Times New Roman', serif;
-  --font-text: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-display: 'Roboto Flex', Roboto, system-ui, sans-serif;
+  --font-text: 'Roboto Flex', Roboto, system-ui, sans-serif;
+  --font-mono: 'Roboto Flex', Roboto, system-ui, sans-serif;
 
   --glass: rgb(17 17 19 / 0.56);
   --glass-strong: rgb(17 17 19 / 0.78);
@@ -76,6 +76,7 @@ body {
   font-family: var(--font-text);
   font-size: 15px;
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -100,6 +101,7 @@ button {
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-weight: 500;
 }
 
 .eyebrow {

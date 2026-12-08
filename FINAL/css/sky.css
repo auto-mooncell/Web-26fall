@@ -139,7 +139,7 @@
 }
 
 .phase em {
-  font-style: italic;
+  font-style: oblique 10deg;
 }
 
 .phase-detail {

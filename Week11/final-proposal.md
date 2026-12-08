@@ -62,8 +62,8 @@ Night-first and dark, from Radix Colors' dark scales, with three accents that ma
 | Blue hour | `#5b5bd6` iris 9, `#b1a9ff` iris 11 |
 | Live / space station | `#1fd8a4` jade, `#7ce2fe` sky |
 
-Type: **Instrument Serif** for headlines (the italic for the phase names), **Geist** for text, **Geist Mono**
-for times and numbers.
+Type: **Roboto Flex**, the typeface of the open-source Stellarium Web planetarium, with tabular figures for
+times and numbers.
 
 ## Inspiration
 
