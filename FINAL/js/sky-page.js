@@ -154,11 +154,6 @@ function buildDay() {
 
 // ------------------------------------------------------------- headline
 
-function phaseHTML(label) {
-  const words = label.split(' ')
-  const last = words.pop()
-  return `${words.join(' ')} <em>${last}</em>`.trim()
-}
 
 function describeNow() {
   const { lat, lon } = state.place
@@ -203,7 +198,7 @@ function updateHud() {
   const title = $('#phase')
   if (title.dataset.key !== phase.key) {
     title.dataset.key = phase.key
-    title.innerHTML = phaseHTML(phase.label)
+    title.textContent = phase.label
     gsap.fromTo(title, { opacity: 0, y: 12, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.7, ease: 'power3.out' })
   }
   $('#phase-detail').textContent = detail

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>About — Overhead</title>
-    <meta name="description" content="How Overhead draws the real sky: atmosphere, stars, light phases and the data behind them." />
+    <meta name="description" content="How Overhead draws the real sky: atmosphere, stars, light phases and the open data behind them." />
     <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27,127 +27,168 @@
     </header>
 
     <main>
-      <section class="hero">
-        <p class="eyebrow reveal">About Overhead</p>
-        <h1 class="reveal">The sky above you, <em>worked out</em> rather than photographed.</h1>
-        <p class="lede reveal">
-          The real sky for any place and moment, calculated in your browser from physics and public data.
-        </p>
-      </section>
-
-      <section class="moments">
-        <figure class="moment reveal">
-          <img src="img/moment-golden.jpg" alt="Rendered sky at golden hour: a gold band on the horizon under a pale sky" loading="lazy" />
-          <figcaption><span class="dot" style="background: var(--amber-9)"></span>Golden hour <span class="mono">16:12</span></figcaption>
-        </figure>
-        <figure class="moment reveal">
-          <img src="img/moment-blue.jpg" alt="Rendered sky just after sunset: violet above an orange horizon" loading="lazy" />
-          <figcaption><span class="dot" style="background: var(--iris-11)"></span>Just after sunset <span class="mono">16:52</span></figcaption>
-        </figure>
-        <figure class="moment reveal">
-          <img src="img/moment-nautical.jpg" alt="Rendered sky in nautical twilight: deep blue with the first stars" loading="lazy" />
-          <figcaption><span class="dot" style="background: var(--iris-9)"></span>First stars <span class="mono">17:20</span></figcaption>
-        </figure>
-        <figure class="moment reveal">
-          <img src="img/moment-night.jpg" alt="Rendered night sky with the Milky Way and the stars of Orion" loading="lazy" />
-          <figcaption><span class="dot" style="background: var(--slate-11)"></span>Night, Orion rising <span class="mono">23:30</span></figcaption>
-        </figure>
-        <p class="moments-note">One evening in Washington Square, rendered by Overhead.</p>
-      </section>
-
-      <section class="chapter">
-        <div class="chapter-label"><span class="mono">01</span><p class="eyebrow">The air</p></div>
-        <div class="chapter-body reveal">
-          <h2>Why the sky is blue, then gold, then violet</h2>
-          <p>
-            For every pixel, the page follows the line of sight up through the air and asks how much sunlight is
-            scattered back towards you. Air scatters blue more than red, haze makes the glare round the sun, and
-            ozone keeps twilight blue. After sunset the Earth's own shadow climbs up the sky.
+      <section class="section hero fade-bottom">
+        <div class="container hero-inner">
+          <a class="badge appear" href="index.html">
+            <span class="badge-muted">Web Development final project</span>
+            <span>Open the sky <i class="ph ph-arrow-right"></i></span>
+          </a>
+          <h1 class="hero-title appear">The real sky, worked out live</h1>
+          <p class="hero-text appear">
+            Light, stars, planets, clouds and the space station for any place and moment, calculated in your browser.
           </p>
+          <div class="buttons appear">
+            <a class="button primary" href="index.html">Open the sky</a>
+            <a class="button glow-button" href="plan.html"><i class="ph ph-map-trifold"></i>Chase the light</a>
+          </div>
+          <div class="mockup-wrap appear">
+            <div class="mockup-frame">
+              <div class="mockup">
+                <img src="docs/sky-night.jpg" alt="The Sky view at night with Orion and the Milky Way" width="1440" height="900" />
+              </div>
+            </div>
+            <div class="glow glow-top" aria-hidden="true"><span></span><span></span></div>
+          </div>
         </div>
       </section>
 
-      <section class="chapter">
-        <div class="chapter-label"><span class="mono">02</span><p class="eyebrow">The light</p></div>
-        <div class="chapter-body reveal">
-          <h2>Golden hour and blue hour are angles, not hours</h2>
-          <table class="phases">
-            <thead>
-              <tr><th>Phase</th><th>Sun altitude</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><span class="dot" style="background: #7aa7d6"></span>Daylight</td><td class="mono">above 6°</td></tr>
-              <tr><td><span class="dot" style="background: var(--amber-9)"></span>Golden hour</td><td class="mono">6° to −4°</td></tr>
-              <tr><td><span class="dot" style="background: var(--iris-9)"></span>Blue hour</td><td class="mono">−4° to −6°</td></tr>
-              <tr><td><span class="dot" style="background: #2c3470"></span>Nautical twilight</td><td class="mono">−6° to −12°</td></tr>
-              <tr><td><span class="dot" style="background: #171b38"></span>Astronomical twilight</td><td class="mono">−12° to −18°</td></tr>
-              <tr><td><span class="dot" style="background: #0b0d18"></span>Night</td><td class="mono">below −18°</td></tr>
-            </tbody>
-          </table>
-          <p>So golden hour lasts twenty minutes near the equator and most of a winter afternoon in the far north.</p>
+      <section class="section logos">
+        <div class="container">
+          <p class="logos-label">Built on open work</p>
+          <ul class="logo-row">
+            <li><i class="ph ph-cube"></i>three.js</li>
+            <li><i class="ph ph-planet"></i>Astronomy Engine</li>
+            <li><i class="ph ph-rocket-launch"></i>NASA · ESA Gaia</li>
+            <li><i class="ph ph-map-trifold"></i>Leaflet</li>
+            <li><i class="ph ph-cloud-sun"></i>Open-Meteo</li>
+            <li><i class="ph ph-wave-sine"></i>GSAP</li>
+          </ul>
         </div>
       </section>
 
-      <section class="chapter">
-        <div class="chapter-label"><span class="mono">03</span><p class="eyebrow">The night</p></div>
-        <div class="chapter-body reveal">
-          <h2>5,044 stars, in their real places and colours</h2>
-          <p>
-            Every star you could see on a perfect night, tinted by its real colour. Each one appears only once the sky
-            behind it is dark enough, so the brightest come out first.
-          </p>
+      <section class="section">
+        <div class="container center-stack">
+          <h2 class="section-title reveal">Everything over your head</h2>
+          <div class="items">
+            <div class="item reveal"><h3><i class="ph ph-sun-horizon"></i>Real atmosphere</h3><p>Sky colour from how sunlight scatters in the air, pixel by pixel.</p></div>
+            <div class="item reveal"><h3><i class="ph ph-star-four"></i>5,044 stars</h3><p>Every star you can see by eye, in its real place and colour.</p></div>
+            <div class="item reveal"><h3><i class="ph ph-moon"></i>The Moon</h3><p>Its real phase, position and rise and set times.</p></div>
+            <div class="item reveal"><h3><i class="ph ph-cloud"></i>Live clouds</h3><p>Cloud cover from the forecast for the hour you pick.</p></div>
+            <div class="item reveal"><h3><i class="ph ph-shooting-star"></i>Space station</h3><p>Where it is now and when it next passes over.</p></div>
+            <div class="item reveal"><h3><i class="ph ph-compass"></i>Sun path</h3><p>The day's sun arc drawn on a map round any spot.</p></div>
+            <div class="item reveal"><h3><i class="ph ph-device-mobile-camera"></i>Look up</h3><p>Point a phone at the sky to see what is there.</p></div>
+            <div class="item reveal"><h3><i class="ph ph-globe-hemisphere-west"></i>Any place</h3><p>Search a city or use your location, in its own time zone.</p></div>
+          </div>
         </div>
       </section>
 
-      <section class="chapter">
-        <div class="chapter-label"><span class="mono">04</span><p class="eyebrow">Look up</p></div>
-        <div class="chapter-body reveal">
-          <h2>Hold your phone up to the sky</h2>
-          <p>
-            On a phone, Look up uses the motion sensors and compass to show the sky the phone points at. Compasses can
-            be 10° off, so treat it as a guide.
-          </p>
+      <section class="section">
+        <div class="container stats">
+          <div class="stat reveal"><p class="stat-label">Per pixel</p><p class="stat-value">16<span>steps</span></p><p class="stat-text">along the line of sight</p></div>
+          <div class="stat reveal"><p class="stat-label">Catalogue</p><p class="stat-value">5,044<span>stars</span></p><p class="stat-text">down to magnitude 6</p></div>
+          <div class="stat reveal"><p class="stat-label">Figures</p><p class="stat-value">89<span>constellations</span></p><p class="stat-text">from the IAU lines</p></div>
+          <div class="stat reveal"><p class="stat-label">Light</p><p class="stat-value">6<span>phases</span></p><p class="stat-text">from daylight to night</p></div>
         </div>
       </section>
 
-      <section class="chapter credits" id="credits">
-        <div class="chapter-label"><span class="mono">05</span><p class="eyebrow">Credits</p></div>
-        <div class="chapter-body reveal">
-          <h2>Built on open work</h2>
-          <p>The calculations and drawing are my own code. It stands on:</p>
-          <table class="credits-table">
-            <thead>
-              <tr><th>What</th><th>Used for</th><th>Licence</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><a href="https://threejs.org">three.js</a></td><td>WebGL drawing</td><td>MIT</td></tr>
-              <tr><td><a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> — Don Cross</td><td>Sun, Moon and planet positions</td><td>MIT</td></tr>
-              <tr><td><a href="https://github.com/shashwatak/satellite-js">satellite.js</a></td><td>Space station orbit</td><td>MIT</td></tr>
-              <tr><td><a href="https://live.ariss.org">ARISS</a>, <a href="https://celestrak.org">CelesTrak</a></td><td>Space station orbit elements</td><td>Public data</td></tr>
-              <tr><td><a href="https://github.com/ofrohn/d3-celestial">d3-celestial data</a> — Olaf Frohn</td><td>Stars, names, constellation lines (from XHIP and the IAU)</td><td>BSD-3-Clause</td></tr>
-              <tr><td><a href="https://github.com/astronexus/HYG-Database">HYG Database</a> — astronexus</td><td>Star distances</td><td>CC BY-SA 4.0</td></tr>
-              <tr><td><a href="https://svs.gsfc.nasa.gov/4851">Deep Star Maps 2020</a> — NASA/Goddard SVS; Gaia DR2: ESA/Gaia/DPAC</td><td>Milky Way image</td><td>NASA media use; credit given</td></tr>
-              <tr><td><a href="https://svs.gsfc.nasa.gov/4720">CGI Moon Kit</a> — NASA SVS, LRO</td><td>Moon surface image</td><td>NASA media use; credit given</td></tr>
-              <tr><td><a href="https://open-meteo.com">Open-Meteo</a></td><td>Clouds, temperature, place search</td><td>CC BY 4.0</td></tr>
-              <tr><td><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> + <a href="https://leafletjs.com">Leaflet</a></td><td>The map</td><td>ODbL · BSD-2-Clause</td></tr>
-              <tr><td><a href="https://gsap.com">GSAP</a></td><td>Interface motion</td><td>GSAP standard licence (free)</td></tr>
-              <tr><td><a href="https://shoelace.style">Shoelace</a></td><td>Switches, dialog, dropdown, inputs</td><td>MIT</td></tr>
-              <tr><td><a href="https://phosphoricons.com">Phosphor Icons</a></td><td>Icons</td><td>MIT</td></tr>
-              <tr><td><a href="https://www.radix-ui.com/colors">Radix Colors</a></td><td>Colour scales</td><td>MIT</td></tr>
-              <tr><td><a href="https://ui.shadcn.com">shadcn/ui</a></td><td>Card design</td><td>MIT</td></tr>
-              <tr><td><a href="https://github.com/googlefonts/roboto-flex">Roboto Flex</a>, the typeface of Stellarium Web</td><td>Type</td><td>SIL Open Font Licence</td></tr>
-            </tbody>
-          </table>
-          <p class="small">
-            The atmosphere follows the single-scattering model described by Sean O'Neil (GPU Gems 2) and the ozone
-            values used by Sébastien Hillaire (2020). Overhead is a student project for Web Development, NYU, Fall 2026.
-          </p>
+      <section class="section">
+        <div class="container center-stack">
+          <h2 class="section-title reveal">One evening, four skies</h2>
+          <div class="moments">
+            <figure class="moment reveal"><img src="img/moment-golden.jpg" alt="Rendered sky at golden hour" /><figcaption><span class="dot golden"></span>Golden hour<span class="time">16:12</span></figcaption></figure>
+            <figure class="moment reveal"><img src="img/moment-blue.jpg" alt="Rendered sky just after sunset" /><figcaption><span class="dot violet"></span>After sunset<span class="time">16:52</span></figcaption></figure>
+            <figure class="moment reveal"><img src="img/moment-nautical.jpg" alt="Rendered sky in twilight with the first stars" /><figcaption><span class="dot blue"></span>First stars<span class="time">17:20</span></figcaption></figure>
+            <figure class="moment reveal"><img src="img/moment-night.jpg" alt="Rendered night sky with the Milky Way and Orion" /><figcaption><span class="dot night"></span>Orion rising<span class="time">23:30</span></figcaption></figure>
+          </div>
         </div>
+      </section>
+
+      <section class="section">
+        <div class="container center-stack">
+          <h2 class="section-title reveal">Questions</h2>
+          <div class="faq">
+            <details class="reveal" open>
+              <summary>What are golden hour and blue hour?</summary>
+              <div class="answer">
+                <p>Angles, not hours: how far the sun is above or below the horizon.</p>
+                <ul class="phases">
+                  <li><span class="dot day"></span>Daylight<span>above 6°</span></li>
+                  <li><span class="dot golden"></span>Golden hour<span>6° to −4°</span></li>
+                  <li><span class="dot violet"></span>Blue hour<span>−4° to −6°</span></li>
+                  <li><span class="dot blue"></span>Twilight<span>−6° to −18°</span></li>
+                  <li><span class="dot night"></span>Night<span>below −18°</span></li>
+                </ul>
+              </div>
+            </details>
+            <details class="reveal">
+              <summary>Why is the sky blue, then gold, then violet?</summary>
+              <div class="answer"><p>Air scatters blue light more than red. At sunset the light crosses so much air that its blue is gone, and after sunset the Earth's shadow climbs up the sky.</p></div>
+            </details>
+            <details class="reveal">
+              <summary>Is any of this a photograph?</summary>
+              <div class="answer"><p>No. Every sky is calculated in the browser. Only the Milky Way and the Moon's surface use NASA images as textures.</p></div>
+            </details>
+            <details class="reveal">
+              <summary>How accurate is Look up?</summary>
+              <div class="answer"><p>Positions are exact, but phone compasses can be 10° off near metal, so use it as a guide.</p></div>
+            </details>
+            <details class="reveal">
+              <summary>Where does the data come from?</summary>
+              <div class="answer"><p>Open star catalogues, NASA, Open-Meteo and ARISS. The full list is below.</p></div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="credits">
+        <div class="container center-stack">
+          <h2 class="section-title reveal">Credits</h2>
+          <p class="section-text">The calculations and drawing are my own code. It stands on:</p>
+          <div class="credits reveal">
+            <table>
+              <thead>
+                <tr><th>What</th><th>Used for</th><th>Licence</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><a href="https://threejs.org">three.js</a></td><td>WebGL drawing</td><td>MIT</td></tr>
+                <tr><td><a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a></td><td>Sun, Moon and planet positions</td><td>MIT</td></tr>
+                <tr><td><a href="https://github.com/shashwatak/satellite-js">satellite.js</a></td><td>Space station orbit</td><td>MIT</td></tr>
+                <tr><td><a href="https://live.ariss.org">ARISS</a>, <a href="https://celestrak.org">CelesTrak</a></td><td>Orbit elements</td><td>Public data</td></tr>
+                <tr><td><a href="https://github.com/ofrohn/d3-celestial">d3-celestial data</a></td><td>Stars, names, constellation lines</td><td>BSD-3-Clause</td></tr>
+                <tr><td><a href="https://github.com/astronexus/HYG-Database">HYG Database</a></td><td>Star distances</td><td>CC BY-SA 4.0</td></tr>
+                <tr><td><a href="https://svs.gsfc.nasa.gov/4851">NASA SVS Deep Star Maps</a>, ESA/Gaia/DPAC</td><td>Milky Way image</td><td>Credit given</td></tr>
+                <tr><td><a href="https://svs.gsfc.nasa.gov/4720">NASA SVS CGI Moon Kit</a></td><td>Moon surface</td><td>Credit given</td></tr>
+                <tr><td><a href="https://open-meteo.com">Open-Meteo</a></td><td>Clouds and place search</td><td>CC BY 4.0</td></tr>
+                <tr><td><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://leafletjs.com">Leaflet</a></td><td>The map</td><td>ODbL, BSD-2</td></tr>
+                <tr><td><a href="https://gsap.com">GSAP</a></td><td>Motion</td><td>Free licence</td></tr>
+                <tr><td><a href="https://shoelace.style">Shoelace</a></td><td>Switches, dialog, inputs</td><td>MIT</td></tr>
+                <tr><td><a href="https://github.com/launch-ui/launch-ui">Launch UI</a></td><td>This page's layout</td><td>MIT</td></tr>
+                <tr><td><a href="https://ui.shadcn.com">shadcn/ui</a>, <a href="https://www.radix-ui.com/colors">Radix Colors</a></td><td>Cards and colour scales</td><td>MIT</td></tr>
+                <tr><td><a href="https://phosphoricons.com">Phosphor Icons</a></td><td>Icons</td><td>MIT</td></tr>
+                <tr><td><a href="https://github.com/googlefonts/roboto-flex">Roboto Flex</a> (Stellarium Web's typeface)</td><td>Type</td><td>OFL</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section cta">
+        <div class="container center-stack">
+          <h2 class="section-title">Look up tonight</h2>
+          <div class="buttons">
+            <a class="button primary" href="index.html">Open the sky</a>
+            <a class="button glow-button" href="plan.html">Plan your evening</a>
+          </div>
+        </div>
+        <div class="glow glow-bottom" aria-hidden="true"><span></span><span></span></div>
       </section>
     </main>
 
-    <footer class="foot">
-      <a href="index.html" class="cta"><i class="ph ph-sparkle"></i>Open the sky</a>
+    <footer class="site-foot">
+      <div class="container foot-inner">
+        <span><i class="ph-fill ph-sun-horizon"></i>Overhead</span>
+        <span>Web Development, NYU, Fall 2026</span>
+      </div>
     </footer>
 
     <script src="vendor/gsap.min.js"></script>
