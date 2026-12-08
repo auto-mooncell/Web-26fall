@@ -73,6 +73,42 @@ Every reload picks a city, the weather, a group and a route, then works out the
 distance, time and spend with arrays, `Math.random()`, a `for` loop, `%`,
 booleans, `if / else if / else`, ternaries and template literals.
 
+## Week 10: Random City Walk, interactive
+
+- [Random City Walk with controls](Week10/random-walk/index.html) ·
+  [live](https://auto-mooncell.github.io/Web-26fall/Week10/random-walk/)
+
+The Week 9 page now responds to clicks. State sits at the top in `let`
+variables and one `render()` function draws the whole page from it. People and
+stops steppers stop at their limits and disable their buttons, the budget box
+updates the page on every keystroke, "New walk" rolls a new route and "Start
+over" puts everything back, including the input's value.
+
+## Week 11: Geolocation and final proposal
+
+- [My location map](Week11/my-map.html) ·
+  [live](https://auto-mooncell.github.io/Web-26fall/Week11/my-map.html)
+- [Final project proposal: City, Remembered 2.0](Week11/final-proposal.md)
+
+The map asks for the visitor's location and shows it on a Leaflet map with
+OpenStreetMap tiles, a marker whose popup gives the coordinates, and a circle
+for the reading's accuracy. If permission is denied, the error is shown on the
+page instead.
+
+## Week 12: JavaScript objects
+
+- [Random City Walk with objects](Week12/random-walk/index.html) ·
+  [live](https://auto-mooncell.github.io/Web-26fall/Week12/random-walk/)
+- [Try It exercises](Week12/try-it.html) (results are in the console)
+
+The loose variables are replaced by an array of seven hand-written walk
+objects, each with its own route, photo and details. "Another walk" picks one
+whole walk, `render()` reads from it and calls its `walkingMinutes()` and
+`describe()` methods, and the "About this walk" table is built by looping over
+`Object.keys`. The chosen walk is saved to `localStorage` and comes back after a
+reload; the comment at the top of the script explains why its methods had to be
+put back with `makeWalk()`. A night mode toggles a class on `body`.
+
 ## Course Materials
 
 The class notes and starter files come from the instructor's course repository:
