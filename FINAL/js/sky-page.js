@@ -795,6 +795,7 @@ function bindLookUp() {
 // ------------------------------------------------------------------ loop
 
 function frame(now) {
+  renderer.adaptResolution(now - lastFrame)
   const dt = Math.min(0.1, (now - lastFrame) / 1000)
   lastFrame = now
 

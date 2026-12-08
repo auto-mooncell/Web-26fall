@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js'
-import { domeVertex, domeFragment, starVertex, starFragment, lineVertex, lineFragment } from './shaders.js'
+import { skyTableVertex, skyTableFragment, domeVertex, domeFragment, starVertex, starFragment, lineVertex, lineFragment } from './shaders.js'
 import { sunlightColor } from './astro.js'
 
 const STAR_RADIUS = 40
@@ -68,6 +68,8 @@ export class SkyRenderer {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
     this.renderer.autoClear = true
+    this.frameAverage = 16.7
+    this.framesSinceChange = 0
 
     this.scene = new THREE.Scene()
     this.camera = new THREE.PerspectiveCamera(70, 1, 0.1, 200)
@@ -99,6 +101,26 @@ export class SkyRenderer {
       uCloudLight: { value: new THREE.Vector3(1, 1, 1) },
       uCloudShade: { value: new THREE.Vector3(0.5, 0.5, 0.5) },
     }
+
+    this.skyTable = new THREE.WebGLRenderTarget(512, 256, {
+      type: THREE.HalfFloatType,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      wrapS: THREE.RepeatWrapping,
+      depthBuffer: false,
+    })
+    this.common.uSkyTable = { value: this.skyTable.texture }
+    this.tableKey = ''
+    this.tableScene = new THREE.Scene()
+    this.tableCamera = new THREE.Camera()
+    const tableUniforms = { ...this.common }
+    delete tableUniforms.uSkyTable
+    const table = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({ vertexShader: skyTableVertex, fragmentShader: skyTableFragment, uniforms: tableUniforms, depthTest: false, depthWrite: false }),
+    )
+    table.frustumCulled = false
+    this.tableScene.add(table)
 
     this.domeUniforms = {
       ...this.common,
@@ -327,6 +349,22 @@ export class SkyRenderer {
     this.view.fov = fov
   }
 
+  // drop the resolution a step at a time while frames stay slow, as on integrated GPUs
+  adaptResolution(frameMs) {
+    if (frameMs > 250) return
+    this.frameAverage = this.frameAverage * 0.95 + frameMs * 0.05
+    this.framesSinceChange += 1
+    if (this.framesSinceChange < 60) return
+    const ratio = this.renderer.getPixelRatio()
+    const tooSlow = (this.frameAverage > 28 && ratio > 1) || (this.frameAverage > 45 && ratio > 0.75)
+    if (!tooSlow) return
+    this.renderer.setPixelRatio(ratio - 0.25)
+    this.starUniforms.uPixelRatio.value = ratio - 0.25
+    this.resize()
+    this.frameAverage = 16.7
+    this.framesSinceChange = 0
+  }
+
   resize() {
     const width = this.canvas.clientWidth
     const height = this.canvas.clientHeight
@@ -335,7 +373,23 @@ export class SkyRenderer {
     this.camera.updateProjectionMatrix()
   }
 
+  // redraw the sky table only when the light it depends on has changed
+  renderSkyTable() {
+    const u = this.common
+    const key = [u.uSunDir.value, u.uMoonDir.value, u.uAmbient.value]
+      .flatMap((v) => v.toArray())
+      .concat(u.uExposure.value, u.uMoonIntensity.value, u.uLightPollution.value)
+      .map((v) => v.toPrecision(5))
+      .join()
+    if (key === this.tableKey) return
+    this.tableKey = key
+    this.renderer.setRenderTarget(this.skyTable)
+    this.renderer.render(this.tableScene, this.tableCamera)
+    this.renderer.setRenderTarget(null)
+  }
+
   render() {
+    this.renderSkyTable()
     const camera = this.camera
     camera.fov = this.view.fov
     camera.updateProjectionMatrix()

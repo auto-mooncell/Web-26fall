@@ -17,6 +17,7 @@ uniform float uCloudsOn;
 uniform float uTime;
 uniform vec3 uCloudLight;
 uniform vec3 uCloudShade;
+uniform sampler2D uSkyTable;
 
 const float R_PLANET = 6371e3;
 const float R_ATMOS = 6471e3;
@@ -40,6 +41,71 @@ float ozoneDensity(float height) {
   return max(0.0, 1.0 - abs(height - 25e3) / 15e3);
 }
 
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+
+float fbm(vec2 p) {
+  float value = 0.0;
+  float amplitude = 0.5;
+  for (int i = 0; i < 5; i++) {
+    value += amplitude * noise(p);
+    p = p * 2.03 + vec2(17.1, 9.2);
+    amplitude *= 0.5;
+  }
+  return value;
+}
+
+// height of the distant hills, as sin(altitude), for a direction
+float horizonAt(vec3 dir) {
+  vec2 around = normalize(dir.xz) * 2.6;
+  return 0.004 + 0.022 * fbm(around + 4.0) * smoothstep(0.2, 0.9, fbm(around * 0.5 + 11.0));
+}
+
+float cloudDensity(vec3 dir) {
+  if (uCloudsOn < 0.5 || uCloudCover < 0.02 || dir.y <= 0.0) return 0.0;
+  vec2 p = dir.xz / (dir.y + 0.08) * 0.9 + vec2(uTime * 0.004, uTime * 0.0015);
+  float shape = fbm(p) * 0.65 + fbm(p * 3.1 + 7.0) * 0.35;
+  float edge = 1.0 - uCloudCover;
+  float density = smoothstep(edge - 0.12, edge + 0.22, shape);
+  return density * smoothstep(0.0, 0.15, dir.y) * min(1.0, uCloudCover * 3.0);
+}
+
+// the sky colour for a direction, read from the lookup table drawn by skyTableFragment
+vec3 skyLookup(vec3 dir) {
+  vec3 view = normalize(vec3(dir.x, max(dir.y, 0.002), dir.z));
+  float azimuth = atan(view.x, -view.z);
+  float elevation = asin(clamp(view.y, 0.0, 1.0));
+  return texture2D(uSkyTable, vec2(azimuth / (2.0 * PI), sqrt(elevation / (0.5 * PI)))).rgb;
+}
+
+float skyLuminance(vec3 c) {
+  return dot(c, vec3(0.2126, 0.7152, 0.0722));
+}
+`;
+
+// The scattering is costly, so it is worked out once per frame into a small
+// table (azimuth across, elevation up, packed toward the horizon) and every
+// pixel and star reads from it.
+export const skyTableVertex = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+`;
+
+export const skyTableFragment = /* glsl */ `
+${skyCommon}
 // Single scattering: march along the view ray, and from every sample
 // march again toward the light to find how much of it got there.
 // "ambient" stands in for light that has already scattered once (the blue
@@ -93,45 +159,6 @@ vec3 scatter(vec3 dir, vec3 lightDir, float intensity, vec3 ambient, const int s
     + sumAmbient * BETA_RAYLEIGH * ambient;
 }
 
-float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
-}
-
-float fbm(vec2 p) {
-  float value = 0.0;
-  float amplitude = 0.5;
-  for (int i = 0; i < 5; i++) {
-    value += amplitude * noise(p);
-    p = p * 2.03 + vec2(17.1, 9.2);
-    amplitude *= 0.5;
-  }
-  return value;
-}
-
-// height of the distant hills, as sin(altitude), for a direction
-float horizonAt(vec3 dir) {
-  vec2 around = normalize(dir.xz) * 2.6;
-  return 0.004 + 0.022 * fbm(around + 4.0) * smoothstep(0.2, 0.9, fbm(around * 0.5 + 11.0));
-}
-
-float cloudDensity(vec3 dir) {
-  if (uCloudsOn < 0.5 || uCloudCover < 0.02 || dir.y <= 0.0) return 0.0;
-  vec2 p = dir.xz / (dir.y + 0.08) * 0.9 + vec2(uTime * 0.004, uTime * 0.0015);
-  float shape = fbm(p) * 0.65 + fbm(p * 3.1 + 7.0) * 0.35;
-  float edge = 1.0 - uCloudCover;
-  float density = smoothstep(edge - 0.12, edge + 0.22, shape);
-  return density * smoothstep(0.0, 0.15, dir.y) * min(1.0, uCloudCover * 3.0);
-}
-
 // what the sky looks like in one direction, before stars, in display units
 vec3 skyRadiance(vec3 dir, const int steps, const int lightSteps) {
   vec3 view = vec3(dir.x, max(dir.y, 0.002), dir.z);
@@ -142,8 +169,12 @@ vec3 skyRadiance(vec3 dir, const int steps, const int lightSteps) {
   return light * uExposure + uNightBase + glow;
 }
 
-float skyLuminance(vec3 c) {
-  return dot(c, vec3(0.2126, 0.7152, 0.0722));
+varying vec2 vUv;
+void main() {
+  float azimuth = vUv.x * 2.0 * PI;
+  float elevation = vUv.y * vUv.y * 0.5 * PI;
+  vec3 dir = vec3(sin(azimuth) * cos(elevation), sin(elevation), -cos(azimuth) * cos(elevation));
+  gl_FragColor = vec4(skyRadiance(dir, 16, 6), 1.0);
 }
 `;
 
@@ -206,13 +237,16 @@ vec3 toneMap(vec3 c) {
 
 void main() {
   vec3 dir = normalize(vDir);
-  float hills = horizonAt(dir);
+  float hills = dir.y < 0.03 ? horizonAt(dir) : 0.0;
+  float aboveHills = dir.y - hills;
+  float pixel = fwidth(aboveHills);
+  float skyCover = smoothstep(-pixel, pixel, aboveHills);
 
-  vec3 sky = skyRadiance(dir, 16, 6);
+  vec3 sky = skyLookup(dir);
+  vec3 ground = mix(uGround, sky * 0.5, smoothstep(hills - 0.03, hills, dir.y) * 0.35);
 
-  if (dir.y < hills) {
-    float haze = smoothstep(hills - 0.03, hills, dir.y);
-    gl_FragColor = vec4(toneMap(mix(uGround, sky * 0.5, haze * 0.35)), 1.0);
+  if (skyCover <= 0.0) {
+    gl_FragColor = vec4(toneMap(ground), 1.0);
     return;
   }
 
@@ -244,7 +278,7 @@ void main() {
     color = mix(color, cloudColor, clouds * 0.94);
   }
 
-  gl_FragColor = vec4(toneMap(color), 1.0);
+  gl_FragColor = vec4(toneMap(mix(ground, color, skyCover)), 1.0);
 }
 `;
 
@@ -273,7 +307,7 @@ void main() {
     return;
   }
 
-  float sky = skyLuminance(skyRadiance(dir, 8, 3));
+  float sky = skyLuminance(skyLookup(dir));
   float airmass = 1.0 / max(dir.y + 0.03, 0.03);
   float magnitudeSeen = magnitude + 0.2 * (airmass - 1.0);
   float limit = uLimit - 8.0 * smoothstep(0.0, 0.5, sky) + 1.2 * uZoom;
@@ -308,20 +342,25 @@ export const lineVertex = /* glsl */ `
 ${skyCommon}
 uniform float uOpacity;
 varying float vAlpha;
+varying vec3 vDir;
 void main() {
   vec4 world = modelMatrix * vec4(position, 1.0);
-  vec3 dir = normalize(world.xyz);
-  float above = smoothstep(horizonAt(dir) - 0.01, horizonAt(dir) + 0.03, dir.y);
-  vAlpha = uOpacity * above * (1.0 - cloudDensity(dir) * 0.8);
+  vDir = normalize(world.xyz);
+  vAlpha = uOpacity * (1.0 - cloudDensity(vDir) * 0.8);
   gl_Position = projectionMatrix * viewMatrix * world;
   gl_Position.z = gl_Position.w * 0.9998;
 }
 `;
 
 export const lineFragment = /* glsl */ `
+${skyCommon}
 uniform vec3 uColor;
 varying float vAlpha;
+varying vec3 vDir;
 void main() {
-  gl_FragColor = vec4(uColor * vAlpha, vAlpha);
+  vec3 dir = normalize(vDir);
+  float hills = horizonAt(dir);
+  float alpha = vAlpha * smoothstep(hills, hills + 0.03, dir.y);
+  gl_FragColor = vec4(uColor * alpha, alpha);
 }
 `;

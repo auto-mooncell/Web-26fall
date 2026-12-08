@@ -61,8 +61,9 @@ seeing. It has three pages:
 
 ## One piece of code: colouring the sky
 
-The heart of the project is the `scatter` function in [`js/shaders.js`](js/shaders.js). It runs once for every
-pixel of sky, on the graphics card:
+The heart of the project is the `scatter` function in [`js/shaders.js`](js/shaders.js). It runs on the graphics
+card for every direction in a small sky table (512 × 256), and the screen and the stars read their colour from
+that table:
 
 ```glsl
 for (int i = 0; i < steps; i++) {
@@ -108,6 +109,12 @@ first in twilight.
   with a CSS filter, which also keeps to the course's Leaflet setup.
 - **Twilight exposure.** Real twilight is a thousand times darker than day, so either day is blinding or
   twilight is black. An automatic exposure curve follows the sun's altitude, like eyes adapting.
+- **Slow on laptops with integrated graphics.** At first the scattering ran for every pixel on screen: about 4.7
+  million pixels a frame on a 1.5× display, twice (sun and moon). Moving it into the 512 × 256 table cut a frame
+  from 23.6 ms to 6.7 ms on my test GPU with the same picture (largest difference 7 of 255 levels). If frames stay
+  slow anyway, the page now lowers its resolution a step at a time.
+- **A stepped horizon.** The line between sky and ground was a hard cut, so the slightly curved horizon showed
+  one-pixel stairs. Blending across one pixel (`fwidth`) made it smooth.
 - **Time zones.** The page shows times in the chosen place's own zone (Tokyo time for Tokyo), using the time
   zone from the forecast API and `Intl.DateTimeFormat`, not the visitor's clock.
 
@@ -123,8 +130,7 @@ first in twilight.
 
 ## Next steps
 
-- Precompute the atmosphere into lookup textures (as Bruneton and Hillaire do) so phones can run it at full
-  resolution with real multiple scattering.
+- Real multiple scattering in the sky table (as Hillaire does) instead of the ambient stand-in.
 - Light pollution from real satellite night-light data instead of a three-way setting.
 - More satellites (Starlink trains, Tiangong) and meteor showers.
 - A share card: an image of tonight's sky over your saved spot, ready to post.

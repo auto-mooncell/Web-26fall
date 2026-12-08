@@ -144,9 +144,17 @@ export function zoneOf(place) {
   return place.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
 }
 
+const formatters = new Map()
+
+// Intl formatters are slow to build, so keep one per locale, zone and options
+function formatter(locale, timeZone, options) {
+  const key = locale + timeZone + JSON.stringify(options)
+  if (!formatters.has(key)) formatters.set(key, new Intl.DateTimeFormat(locale, { timeZone, ...options }))
+  return formatters.get(key)
+}
+
 function zoneOffsetMinutes(date, timeZone) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
+  const parts = formatter('en-US', timeZone, {
     hourCycle: 'h23',
     year: 'numeric',
     month: '2-digit',
@@ -170,15 +178,15 @@ export function dayStartFor(date, timeZone) {
 
 export function formatTime(date, timeZone) {
   if (!date) return '—'
-  return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' }).format(date)
+  return formatter('en-GB', timeZone, { hour: '2-digit', minute: '2-digit' }).format(date)
 }
 
 export function formatDay(date, timeZone) {
-  return new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', day: 'numeric', month: 'short' }).format(date)
+  return formatter('en-GB', timeZone, { weekday: 'short', day: 'numeric', month: 'short' }).format(date)
 }
 
 export function zoneName(date, timeZone) {
-  const part = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'short' })
+  const part = formatter('en-US', timeZone, { timeZoneName: 'short' })
     .formatToParts(date)
     .find((p) => p.type === 'timeZoneName')
   return part ? part.value : ''
