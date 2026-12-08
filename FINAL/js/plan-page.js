@@ -147,7 +147,7 @@ function lightCard(title, range, tone, icon) {
   const minutes = range[0] && range[1] ? Math.round((range[1] - range[0]) / 60000) : 0
   const cloudLine = cloud === null ? '' : `<p class="verdict"><i class="ph ${cloudIcon(cloud)}"></i>${Math.round(cloud * 100)}%</p>`
   return `<a class="light ${tone}" href="${range[0] ? skyLink(range[0]) : '#'}" title="${minutes} min · open in the sky">
-    <div class="light-top"><span class="chip"><i class="ph-fill ${icon}"></i></span><h3>${title}</h3></div>
+    <div class="light-top"><i class="ph-fill ${icon}"></i><h3>${title}</h3></div>
     <p class="times">${fmt(range[0])}<span>–</span>${fmt(range[1])}</p>
     <div class="glow-bar"><i style="width: ${Math.min(100, minutes)}%"></i></div>
     ${cloudLine}
@@ -162,10 +162,10 @@ function renderLight() {
   const golden = goldenAllDay ? [t.morningGolden[0], t.eveningGolden[1]] : null
   const blue = blueAllDay ? [t.morningBlue[0], t.eveningBlue[1]] : null
   $('#light-grid').innerHTML = [
-    lightCard('Blue hour', blue || t.morningBlue, 'blue', 'ph-moon-stars'),
-    lightCard('Golden hour', golden || t.morningGolden, 'golden', 'ph-sun-horizon'),
-    lightCard('Golden hour', golden || t.eveningGolden, 'sunset', 'ph-sun-horizon'),
-    lightCard('Blue hour', blue || t.eveningBlue, 'blue', 'ph-moon-stars'),
+    lightCard('Blue hour', blue || t.morningBlue, 'blue', 'ph-moon'),
+    lightCard('Golden hour', golden || t.morningGolden, 'golden', 'ph-sun'),
+    lightCard('Golden hour', golden || t.eveningGolden, 'sunset', 'ph-sun'),
+    lightCard('Blue hour', blue || t.eveningBlue, 'blue', 'ph-moon'),
   ].join('')
   $('#open-sky').href = skyLink(t.eveningGolden[0] || state.days[state.dayIndex].start)
 }

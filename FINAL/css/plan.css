@@ -145,8 +145,9 @@
 .panel-head h1 {
   margin: 4px 0 2px;
   font-family: var(--font-display);
-  font-size: 46px;
-  font-weight: 400;
+  font-size: 35px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1;
 }
 
@@ -211,13 +212,13 @@
 
 .day strong {
   display: block;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .day span {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--slate-10);
 }
 
@@ -236,7 +237,27 @@
 }
 
 .block > .eyebrow {
-  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--slate-12);
+}
+
+.block > .eyebrow .legend {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--slate-11);
+}
+
+.coords {
+  margin: 0;
+  font-size: 12px;
+  color: var(--slate-10);
 }
 
 .light-grid {
@@ -300,30 +321,32 @@
 .light-top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
-.light .chip {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: var(--a4);
+.light-top i {
+  display: block;
+  font-size: 18px;
+  line-height: 1;
   color: var(--a11);
-  font-size: 15px;
 }
+
+.light .verdict i {
+  display: block;
+  line-height: 1;
+}
+
 
 .light h3 {
   margin: 0;
-  font-size: 17px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--a12);
 }
 
 .light .times {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--slate-12);
@@ -355,7 +378,7 @@
   align-items: center;
   gap: 6px;
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--slate-11);
 }
 
@@ -447,14 +470,14 @@
 }
 
 .night h3 {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 400;
+  font-size: 20px;
+  font-weight: 600;
 }
 
 .night .card-row {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .night .card-row span:first-child {
@@ -539,7 +562,7 @@
 
 .pass strong {
   display: block;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 14px;
 }
 
@@ -612,7 +635,7 @@
   display: inline-block;
   width: 8px;
   height: 8px;
-  margin: 0 5px 0 12px;
+  margin: 0 6px 0 14px;
   border-radius: 2px;
   vertical-align: 0;
 }

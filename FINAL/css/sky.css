@@ -185,19 +185,24 @@
 }
 
 .card-head i {
+  display: block;
   font-size: 16px;
+  line-height: 1;
   color: var(--slate-11);
 }
 
 .card-head .eyebrow {
   flex: 1;
+  font-weight: 600;
+  color: var(--slate-12);
 }
 
 
 .card-big {
   margin: 0 0 4px;
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 20px;
+  font-weight: 600;
   line-height: 1.1;
 }
 

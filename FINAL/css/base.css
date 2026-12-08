@@ -1,4 +1,5 @@
 /* Shared tokens and pieces for every page.
+   Type sizes follow the Radix Themes scale: 12, 14, 16, 20, 24, 35.
    Neutral and accent colours are taken from Radix Colors (dark scales);
    type is Roboto Flex, the typeface Stellarium Web uses, with tabular figures for numbers. */
 
@@ -106,10 +107,8 @@ button {
 
 .eyebrow {
   margin: 0;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--slate-11);
 }
 
@@ -239,7 +238,7 @@ button {
 }
 
 .card-row .mono {
-  font-size: 13px;
+  font-size: 14px;
   text-align: right;
 }
 
