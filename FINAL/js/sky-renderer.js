@@ -32,6 +32,37 @@ function starTint(bv) {
   return rgb.map((c) => 0.45 + 0.55 * c)
 }
 
+// noise level above which the sky counts as cloud, so that the share of sky
+// drawn as cloud matches the forecast cover (measured from the shader's noise)
+const CLOUD_EDGES = [
+  [0, 0.75],
+  [0.02, 0.654],
+  [0.05, 0.623],
+  [0.1, 0.591],
+  [0.2, 0.544],
+  [0.3, 0.499],
+  [0.4, 0.473],
+  [0.5, 0.45],
+  [0.6, 0.424],
+  [0.7, 0.397],
+  [0.8, 0.372],
+  [0.9, 0.346],
+  [0.95, 0.327],
+  [0.98, 0.306],
+  [1, 0],
+]
+
+function cloudEdgeFor(cover) {
+  for (let i = 1; i < CLOUD_EDGES.length; i++) {
+    const [c1, e1] = CLOUD_EDGES[i]
+    if (cover <= c1) {
+      const [c0, e0] = CLOUD_EDGES[i - 1]
+      return e0 + ((cover - c0) / (c1 - c0)) * (e1 - e0)
+    }
+  }
+  return CLOUD_EDGES[CLOUD_EDGES.length - 1][1]
+}
+
 function smoothstep(edge0, edge1, x) {
   const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)))
   return t * t * (3 - 2 * t)
@@ -96,6 +127,7 @@ export class SkyRenderer {
       uNightBase: { value: new THREE.Vector3(0.0012, 0.0018, 0.004) },
       uLightPollution: { value: 0 },
       uCloudCover: { value: 0 },
+      uCloudEdge: { value: 0.75 },
       uCloudsOn: { value: 1 },
       uTime: { value: 0 },
       uCloudLight: { value: new THREE.Vector3(1, 1, 1) },
@@ -300,6 +332,7 @@ export class SkyRenderer {
     u.uMoonIntensity.value = moon.altitude > -2 ? 0.006 * Math.pow(moon.fraction, 1.5) : 0
     u.uLightPollution.value = settings.lightPollution * smoothstep(0, -10, sun.altitude)
     u.uCloudCover.value = settings.cloudCover
+    u.uCloudEdge.value = cloudEdgeFor(settings.cloudCover)
     u.uCloudsOn.value = settings.clouds ? 1 : 0
 
     const night = smoothstep(4, -10, sun.altitude)
@@ -321,14 +354,16 @@ export class SkyRenderer {
     const day = smoothstep(-6, 8, sun.altitude)
     const warm = smoothstep(-5, -1, sun.altitude) * (1 - smoothstep(6, 25, sun.altitude))
     const cloudSun = smoothstep(-5, 2, sun.altitude)
+    // at night clouds are lit by the town below, so they stay a shade above the sky
+    const nightCloud = 0.004 + 0.03 * u.uLightPollution.value
     u.uCloudLight.value.set(
-      (0.9 * day + 1.1 * warm) * tint[0] * cloudSun + 0.003,
-      (0.9 * day + 0.55 * warm) * tint[1] * cloudSun + 0.0033,
-      (0.92 * day + 0.35 * warm) * tint[2] * cloudSun + 0.004,
+      (0.9 * day + 1.1 * warm) * tint[0] * cloudSun + nightCloud * 1.8,
+      (0.9 * day + 0.55 * warm) * tint[1] * cloudSun + nightCloud * 1.6,
+      (0.92 * day + 0.35 * warm) * tint[2] * cloudSun + nightCloud * 1.5,
     )
     this.domeUniforms.uGround.value.set(0.0006 + 0.009 * day, 0.0007 + 0.009 * day, 0.0009 + 0.008 * day)
     const moonGlow = moon.altitude > 0 ? moon.fraction * 0.05 : 0
-    u.uCloudShade.value.set(0.45 * day + 0.0025 + moonGlow, 0.48 * day + 0.0028 + moonGlow, 0.54 * day + 0.0035 + moonGlow * 1.2)
+    u.uCloudShade.value.set(0.45 * day + nightCloud * 0.8 + moonGlow, 0.48 * day + nightCloud * 0.75 + moonGlow, 0.54 * day + nightCloud * 0.75 + moonGlow * 1.2)
 
     this.starUniforms.uLimit.value = settings.limit
     const zoom = Math.max(0, Math.log2(70 / this.view.fov))

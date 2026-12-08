@@ -190,7 +190,7 @@ function visibleStarCount() {
   catalogue.stars.forEach((star, i) => {
     if (star[2] < limit && renderer.starDirection(i)[1] > 0) count++
   })
-  return Math.round(count * (1 - cloud * 0.9))
+  return Math.round(count * (1 - cloud))
 }
 
 function updateHud() {
@@ -419,7 +419,7 @@ function describe(item) {
     return {
       kind: `Star · ${constellationName(star.con)}`,
       name: star.name,
-      subtitle: [star.zh, star.desig ? `${star.desig} ${constellationGenitive(star.con)}` : ''].filter(Boolean).join(' · '),
+      subtitle: star.desig ? `${star.desig} ${constellationGenitive(star.con)}` : '',
       rows: row('Brightness', `magnitude ${item.magnitude.toFixed(2)}`) + where(item.dir()) + (star.ly ? row('Distance', `${star.ly.toLocaleString('en-US')} light-years`) : ''),
       story,
     }

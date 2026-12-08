@@ -13,6 +13,7 @@ uniform float uExposure;
 uniform vec3 uNightBase;
 uniform float uLightPollution;
 uniform float uCloudCover;
+uniform float uCloudEdge;
 uniform float uCloudsOn;
 uniform float uTime;
 uniform vec3 uCloudLight;
@@ -75,9 +76,8 @@ float cloudDensity(vec3 dir) {
   if (uCloudsOn < 0.5 || uCloudCover < 0.02 || dir.y <= 0.0) return 0.0;
   vec2 p = dir.xz / (dir.y + 0.08) * 0.9 + vec2(uTime * 0.004, uTime * 0.0015);
   float shape = fbm(p) * 0.65 + fbm(p * 3.1 + 7.0) * 0.35;
-  float edge = 1.0 - uCloudCover;
-  float density = smoothstep(edge - 0.12, edge + 0.22, shape);
-  return density * smoothstep(0.0, 0.15, dir.y) * min(1.0, uCloudCover * 3.0);
+  float density = smoothstep(uCloudEdge - 0.05, uCloudEdge + 0.05, shape);
+  return density * smoothstep(0.0, 0.15, dir.y);
 }
 
 // the sky colour for a direction, read from the lookup table drawn by skyTableFragment

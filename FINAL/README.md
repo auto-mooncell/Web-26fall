@@ -113,6 +113,9 @@ first in twilight.
   million pixels a frame on a 1.5× display, twice (sun and moon). Moving it into the 512 × 256 table cut a frame
   from 23.6 ms to 6.7 ms on my test GPU with the same picture (largest difference 7 of 255 levels). If frames stay
   slow anyway, the page now lowers its resolution a step at a time.
+- **Light cloud never showed up.** I turned the forecast cover into a noise threshold with `1 - cover`, but the
+  noise almost never goes above 0.65, so anything under about 30% cloud drew nothing. I measured the noise over the
+  whole sky and now pick the threshold from those measurements, so 15% forecast cloud covers about 15% of the sky.
 - **A stepped horizon.** The line between sky and ground was a hard cut, so the slightly curved horizon showed
   one-pixel stairs. Blending across one pixel (`fwidth`) made it smooth.
 - **Time zones.** The page shows times in the chosen place's own zone (Tokyo time for Tokyo), using the time
