@@ -52,10 +52,9 @@
         <header class="panel-head">
           <p class="eyebrow" id="spot-coords"></p>
           <h1 id="spot-name"></h1>
-          <p class="spot-detail" id="spot-detail"></p>
           <div class="panel-actions">
             <a class="action primary" id="open-sky" href="index.html"><i class="ph ph-sparkle"></i>See this sky</a>
-            <button class="action" id="save-spot" type="button"><i class="ph ph-bookmark-simple"></i><span>Save</span></button>
+            <button class="action icon-only" id="save-spot" type="button" aria-label="Save this spot"><i class="ph ph-bookmark-simple"></i></button>
           </div>
         </header>
 
@@ -72,13 +71,12 @@
         </section>
 
         <section class="block">
-          <h2 class="eyebrow">This week</h2>
+          <h2 class="eyebrow">This week <span class="key gold"></span>Colour <span class="key stars"></span>Stars</h2>
           <div class="week" id="week"></div>
-          <p class="note">Bars show the evening golden hour's chance of colour, and the night's stargazing score.</p>
         </section>
 
         <section class="block">
-          <h2 class="eyebrow">Space station, next three days</h2>
+          <h2 class="eyebrow">Space station</h2>
           <ul class="passes" id="passes"><li class="note">Working out the orbit…</li></ul>
         </section>
 
@@ -87,7 +85,6 @@
           <ul class="place-list" id="saved"></ul>
         </section>
 
-        <p class="note credit">Forecast: Open-Meteo. Orbit: CelesTrak. Positions: Astronomy Engine.</p>
       </aside>
     </main>
 

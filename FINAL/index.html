@@ -58,17 +58,15 @@
     <p class="facing glass" id="facing"></p>
 
     <section class="now" aria-live="polite">
-      <p class="eyebrow" id="date-line"></p>
       <h1 class="phase" id="phase"></h1>
       <p class="phase-detail" id="phase-detail"></p>
     </section>
 
     <aside class="cards" aria-label="Tonight at a glance">
       <article class="card glass">
-        <div class="card-head"><i class="ph ph-sun-horizon"></i><p class="eyebrow">Light today</p></div>
+        <div class="card-head"><i class="ph ph-sun-horizon"></i><p class="eyebrow">Light</p></div>
         <div class="card-row"><span><span class="swatch" style="background: var(--amber-9)"></span>Golden hour</span><span class="mono" id="golden-times"></span></div>
         <div class="card-row"><span><span class="swatch" style="background: var(--iris-9)"></span>Blue hour</span><span class="mono" id="blue-times"></span></div>
-        <div class="card-row"><span>Sunrise · sunset</span><span class="mono" id="sun-times"></span></div>
       </article>
 
       <article class="card glass">
@@ -80,14 +78,14 @@
             <span class="mono" id="moon-detail"></span>
           </div>
         </div>
-        <div class="card-row"><span>Truly dark</span><span class="mono" id="dark-times"></span></div>
+        <div class="card-row"><span>Dark</span><span class="mono" id="dark-times"></span></div>
       </article>
 
       <article class="card glass">
-        <div class="card-head"><i class="ph ph-cloud-moon"></i><p class="eyebrow">Sky conditions</p></div>
-        <div class="card-row"><span>Cloud cover</span><span class="mono" id="cloud-now"></span></div>
-        <div class="card-row"><span>Stars you could see</span><span class="mono" id="star-count"></span></div>
-        <div class="card-row"><span>Space station</span><span class="mono" id="iss-next"></span></div>
+        <div class="card-head"><i class="ph ph-cloud-moon"></i><p class="eyebrow">Conditions</p></div>
+        <div class="card-row"><span>Clouds</span><span class="mono" id="cloud-now"></span></div>
+        <div class="card-row"><span>Stars visible</span><span class="mono" id="star-count"></span></div>
+        <div class="card-row" id="iss-row" hidden><span>Space station</span><span class="mono" id="iss-next"></span></div>
       </article>
     </aside>
 

@@ -8,9 +8,9 @@ const gsap = window.gsap
 const $ = (selector) => document.querySelector(selector)
 
 const DARKNESS = {
-  city: { lightPollution: 1, limit: 3.4, hint: 'A bright city sky: the brightest stars and the planets.' },
-  suburb: { lightPollution: 0.45, limit: 4.9, hint: 'A suburban sky: the constellations, but no Milky Way.' },
-  dark: { lightPollution: 0.03, limit: 6.3, hint: 'Far from any lights: the Milky Way overhead.' },
+  city: { lightPollution: 1, limit: 3.4, hint: 'Only the brightest stars and planets.' },
+  suburb: { lightPollution: 0.45, limit: 4.9, hint: 'Constellations, no Milky Way.' },
+  dark: { lightPollution: 0.03, limit: 6.3, hint: 'The Milky Way overhead.' },
 }
 
 const SPEEDS = [
@@ -174,13 +174,7 @@ function describeNow() {
     direction = -direction
   }
   const at = nextCrossing(state.time, lat, lon, boundary, direction)
-  const next = phaseFor(direction > 0 ? boundary + 0.01 : boundary - 0.01)
-  const where = altitude >= 0 ? 'above' : 'below'
-  const sunText = `Sun ${Math.abs(altitude).toFixed(1)}° ${where} the horizon`
-  return {
-    phase,
-    detail: at ? `${sunText} · ${next.label.toLowerCase()} at ${fmt(at)}` : sunText,
-  }
+  return { phase, detail: at ? `until ${fmt(at)}` : '' }
 }
 
 function moonPath(fraction, waxing) {
@@ -213,7 +207,6 @@ function updateHud() {
     gsap.fromTo(title, { opacity: 0, y: 12, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.7, ease: 'power3.out' })
   }
   $('#phase-detail').textContent = detail
-  $('#date-line').textContent = `${places.formatDay(state.time, zone())} · ${state.place.name}`
 
   const t = day.times
   const noon = t.sunrise && t.sunset ? (t.sunrise.getTime() + t.sunset.getTime()) / 2 : day.start.getTime() + 43200000
@@ -222,28 +215,22 @@ function updateHud() {
   const blue = morning ? t.morningBlue : t.eveningBlue
   $('#golden-times').textContent = `${fmt(golden[0])}–${fmt(golden[1])}`
   $('#blue-times').textContent = `${fmt(blue[0])}–${fmt(blue[1])}`
-  $('#sun-times').textContent = `${fmt(t.sunrise)} · ${fmt(t.sunset)}`
 
   const moon = current.moon
   $('#moon-icon').innerHTML = moonPath(moon.fraction, moon.angle < 180)
   $('#moon-name').textContent = moon.name
   const moonEvent = moon.altitude > 0 ? `sets ${fmt(day.moon.set)}` : `rises ${fmt(day.moon.rise)}`
-  $('#moon-detail').textContent = `${Math.round(moon.fraction * 100)}% lit · ${moonEvent}`
+  $('#moon-detail').textContent = moonEvent
   $('#dark-times').textContent = t.darkStarts && day.tomorrow.darkEnds ? `${fmt(t.darkStarts)}–${fmt(day.tomorrow.darkEnds)}` : 'not tonight'
 
   const cloud = places.cloudAt(state.weather, state.time)
-  const temperature = places.temperatureAt(state.weather, state.time)
-  $('#cloud-now').textContent =
-    cloud === null ? 'no forecast' : `${Math.round(cloud * 100)}%${temperature === null ? '' : ` · ${Math.round(temperature)}°C`}`
+  $('#cloud-now').textContent = cloud === null ? '—' : `${Math.round(cloud * 100)}%`
   const stars = visibleStarCount()
-  $('#star-count').textContent = stars > 0 ? `≈ ${stars.toLocaleString('en-US')}` : 'none yet'
+  $('#star-count').textContent = stars > 0 ? stars.toLocaleString('en-US') : '0'
 
-  const pass = state.passes.find((p) => p.visible && p.end > state.time)
-  $('#iss-next').textContent = pass
-    ? `${places.formatDay(pass.start, zone()).split(',')[0]} ${fmt(pass.start)}`
-    : state.iss
-      ? 'no visible pass soon'
-      : 'loading…'
+  const pass = state.passes.find((p) => p.visible && p.end > state.time && p.start - state.time < 86400000)
+  $('#iss-row').hidden = !pass
+  if (pass) $('#iss-next').textContent = fmt(pass.start)
 
   const playhead = (state.time - day.start) / 86400000
   $('#playhead').style.left = `${Math.min(1, Math.max(0, playhead)) * 100}%`

@@ -116,11 +116,10 @@ function buildDays() {
 function renderHeader() {
   const p = state.place
   $('#spot-name').textContent = p.name
-  $('#spot-detail').textContent = p.detail || ''
   $('#spot-coords').textContent = `${p.lat.toFixed(4)}°, ${p.lon.toFixed(4)}° · ${places.zoneName(new Date(), zone())}`
   const saved = places.isSaved(p)
   $('#save-spot').classList.toggle('saved', saved)
-  $('#save-spot span').textContent = saved ? 'Saved' : 'Save'
+  $('#save-spot').setAttribute('aria-label', saved ? 'Remove from saved' : 'Save this spot')
   $('#save-spot i').className = saved ? 'ph-fill ph-bookmark-simple' : 'ph ph-bookmark-simple'
 }
 
@@ -137,21 +136,21 @@ function renderDayTabs() {
   })
 }
 
-function lightCard(when, title, range, tone, icon) {
+function cloudIcon(cloud) {
+  if (cloud < 0.2) return 'ph-sun'
+  if (cloud < 0.7) return 'ph-cloud-sun'
+  return 'ph-cloud'
+}
+
+function lightCard(title, range, tone, icon) {
   const cloud = places.cloudAt(state.weather, middle(range) || new Date(0))
-  const chance = colourChance(cloud)
-  const cloudText = cloud === null ? '' : `${Math.round(cloud * 100)}% cloud`
   const minutes = range[0] && range[1] ? Math.round((range[1] - range[0]) / 60000) : 0
-  return `<a class="light ${tone}" href="${range[0] ? skyLink(range[0]) : '#'}" aria-label="See ${when.toLowerCase()} ${title.toLowerCase()} in the sky">
-    <div class="light-top">
-      <span class="chip"><i class="ph-fill ${icon}"></i></span>
-      <span class="when">${when}</span>
-      <span class="length">${minutes} min</span>
-    </div>
-    <h3>${title}</h3>
+  const cloudLine = cloud === null ? '' : `<p class="verdict"><i class="ph ${cloudIcon(cloud)}"></i>${Math.round(cloud * 100)}%</p>`
+  return `<a class="light ${tone}" href="${range[0] ? skyLink(range[0]) : '#'}" title="${minutes} min · open in the sky">
+    <div class="light-top"><span class="chip"><i class="ph-fill ${icon}"></i></span><h3>${title}</h3></div>
     <p class="times">${fmt(range[0])}<span>–</span>${fmt(range[1])}</p>
     <div class="glow-bar"><i style="width: ${Math.min(100, minutes)}%"></i></div>
-    <p class="verdict"><i class="ph ${chance.icon}"></i><span>${chance.text}</span><b>${cloudText}</b></p>
+    ${cloudLine}
   </a>`
 }
 
@@ -163,10 +162,10 @@ function renderLight() {
   const golden = goldenAllDay ? [t.morningGolden[0], t.eveningGolden[1]] : null
   const blue = blueAllDay ? [t.morningBlue[0], t.eveningBlue[1]] : null
   $('#light-grid').innerHTML = [
-    lightCard(blueAllDay ? 'All day' : 'Morning', 'Blue hour', blue || t.morningBlue, 'blue', 'ph-moon-stars'),
-    lightCard(goldenAllDay ? 'All day' : 'Morning', 'Golden hour', golden || t.morningGolden, 'golden', 'ph-sun-horizon'),
-    lightCard(goldenAllDay ? 'All day' : 'Evening', 'Golden hour', golden || t.eveningGolden, 'sunset', 'ph-sun-horizon'),
-    lightCard(blueAllDay ? 'All day' : 'Evening', 'Blue hour', blue || t.eveningBlue, 'blue', 'ph-moon-stars'),
+    lightCard('Blue hour', blue || t.morningBlue, 'blue', 'ph-moon-stars'),
+    lightCard('Golden hour', golden || t.morningGolden, 'golden', 'ph-sun-horizon'),
+    lightCard('Golden hour', golden || t.eveningGolden, 'sunset', 'ph-sun-horizon'),
+    lightCard('Blue hour', blue || t.eveningBlue, 'blue', 'ph-moon-stars'),
   ].join('')
   $('#open-sky').href = skyLink(t.eveningGolden[0] || state.days[state.dayIndex].start)
 }
@@ -184,10 +183,9 @@ function renderNight() {
     </div>
     <div>
       <h3>${verdict}</h3>
-      <div class="card-row"><span>Truly dark</span><span class="mono">${fmt(night.from)}–${fmt(night.to)}</span></div>
-      <div class="card-row"><span>Moon</span><span class="mono">${moon.name}, ${Math.round(moon.fraction * 100)}%</span></div>
-      <div class="card-row"><span>Moonrise · set</span><span class="mono">${fmt(day.moon.rise)} · ${fmt(day.moon.set)}</span></div>
-      <div class="card-row"><span>Cloud overnight</span><span class="mono">${night.cloud === null ? 'no forecast' : `${Math.round(night.cloud * 100)}%`}</span></div>
+      <div class="card-row"><span>Dark</span><span class="mono">${fmt(night.from)}–${fmt(night.to)}</span></div>
+      <div class="card-row"><span>Moon</span><span class="mono">${moon.name}</span></div>
+      <div class="card-row"><span>Clouds</span><span class="mono">${night.cloud === null ? '—' : `${Math.round(night.cloud * 100)}%`}</span></div>
     </div>`
 }
 
@@ -215,19 +213,19 @@ function renderPasses() {
     list.innerHTML = state.issLoaded ? '<li class="note">Orbit data could not be loaded.</li>' : '<li class="note">Working out the orbit…</li>'
     return
   }
-  const passes = issPasses(state.iss, new Date(), 3, state.place.lat, state.place.lon)
+  const passes = issPasses(state.iss, new Date(), 3, state.place.lat, state.place.lon).filter((pass) => pass.visible)
   if (passes.length === 0) {
-    list.innerHTML = '<li class="note">No passes above 10° in the next three days.</li>'
+    list.innerHTML = '<li class="note">No visible passes in the next three days.</li>'
     return
   }
   list.innerHTML = passes
+    .slice(0, 4)
     .map((pass) => {
       const minutes = Math.max(1, Math.round((pass.end - pass.start) / 60000))
       const day = new Intl.DateTimeFormat('en-GB', { timeZone: zone(), weekday: 'short', day: 'numeric' }).format(pass.start)
-      const what = pass.visible ? 'Visible: bright and moving' : 'Daylight or in shadow: not visible'
-      return `<li class="pass ${pass.visible ? '' : 'dim'}">
+      return `<li class="pass">
         <i class="ph ph-shooting-star"></i>
-        <div><strong>${day} · ${fmt(pass.start)}</strong><span>${minutes} min · up to ${Math.round(pass.max.altitude)}° · ${pass.from} → ${pass.to}<br>${what}</span></div>
+        <div><strong>${day} · ${fmt(pass.start)}</strong><span>${minutes} min · ${pass.from} → ${pass.to}</span></div>
         <a href="${skyLink(pass.maxDate)}">See it</a>
       </li>`
     })

@@ -149,6 +149,7 @@
 }
 
 .facing {
+  display: none;
   position: fixed;
   top: 76px;
   left: 50%;
@@ -628,4 +629,12 @@
     top: 214px;
     white-space: nowrap;
   }
+}
+
+.looking .facing {
+  display: block;
+}
+
+.card-row[hidden] {
+  display: none;
 }
